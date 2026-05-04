@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  /* VOID BRANDING */
+  --color-void: #020104;
+  --color-night: #08060d;
+  --color-panel-bg: rgba(12, 11, 22, 0.6);
+  --color-panel-border: rgba(230, 195, 135, 0.15);
+  
+  --color-gold: #e6c387;
+  --color-gold-bright: #ffdfa5;
+  --color-gold-dim: #9a845f;
+  
+  --color-primary: #f3f4f6;
+  --color-secondary: #9ca3af;
+  --color-tertiary: #6b7280;
+  
+  --color-solar: #ff8800;
+  --color-moon-silver: #a8c0d8;
+  --color-saffron: #f4a261;
+  --color-saffron-dim: #8a5a41;
+
+  --font-display: 'Cinzel Decorative', serif;
+  --font-data: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', sans-serif;
+  --font-dev-heading: 'Tiro Devanagari Hindi', serif;
+  --font-dev-body: 'Noto Sans Devanagari', sans-serif;
+
+  --drop-shadow-glow: 0 0 8px #e6c387;
+}
+
+@layer base {
+  body {
+    @apply text-primary font-sans antialiased;
+    background-image: url('/textures/stars-milky-way.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-panel-bg backdrop-blur-xl border border-panel-border rounded-2xl;
+  }
+  
+  .vertical-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+}
+
+/* CUSTOM FONTS (Imported via index.html) */
+
+/* CUSTOM SCROLLBAR */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-void;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-panel-border rounded-full hover:bg-gold-dim transition-colors;
+}
+
+/* PANCHANG SPECIFIC STYLES */
+@keyframes bloom-pulse {
+  0%, 100% { filter: drop-shadow(0 0 5px #e6c387); }
+  50% { filter: drop-shadow(0 0 15px #e6c387); }
+}
+
+.animate-bloom {
+  animation: bloom-pulse 3s infinite ease-in-out;
+}

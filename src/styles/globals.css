@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import './tokens.css';
+@import './animations.css';
+
+@theme {
+  --font-display: var(--font-display);
+  --font-devanagari: var(--font-devanagari);
+
+  --color-void: var(--color-void);
+  --color-space: var(--color-deep-space);
+  --color-panel: var(--color-panel-bg);
+  --color-border: var(--color-panel-border);
+  --color-primary: var(--color-text-primary);
+  --color-secondary: var(--color-text-secondary);
+  --color-tertiary: var(--color-text-tertiary);
+  --color-gold: var(--color-gold);
+  --color-gold-dim: var(--color-gold-dim);
+  --color-gold-bright: var(--color-gold-bright);
+  --color-solar: var(--color-solar);
+  --color-saffron: var(--color-saffron);
+  --color-moon-silver: var(--color-moon-silver);
+  --color-moon-bright: var(--color-moon-bright);
+  --color-diwali: var(--color-diwali);
+  --color-holi: var(--color-holi);
+  --color-navratri: var(--color-navratri);
+  --color-eid: var(--color-eid);
+  --color-christmas: var(--color-christmas);
+  --color-janmashtami: var(--color-janmashtami);
+  --color-purnima: var(--color-purnima);
+  --color-ekadashi: var(--color-ekadashi);
+  --color-eclipse: var(--color-eclipse);
+  --color-national: var(--color-national);
+  --color-astronomical: var(--color-astronomical);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-void);
+    color: var(--color-primary);
+    font-family: var(--font-data);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+  }
+  
+  /* Disable default cursor, since we will use CosmicCursor */
+  * {
+    cursor: none !important;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: 0.025em;
+  }
+  
+  /* Gold focus rings for accessibility */
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom scrollbar — minimal, dark, gold accent */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(230, 195, 135, 0.15);
+  border-radius: 999px;
+  transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 195, 135, 0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 195, 135, 0.15) transparent;
+}

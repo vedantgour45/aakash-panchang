@@ -1,0 +1,75 @@
+:root {
+  /* Backgrounds */
+  --color-void:        #04030a;  /* Primary canvas — near-black space */
+  --color-deep-space:  #0a0818;  /* Secondary surfaces */
+  --color-panel-bg:    rgba(8, 7, 18, 0.72); /* Glassmorphism panel base */
+  --color-panel-border:rgba(200, 168, 75, 0.18); /* Gold glass border */
+
+  /* Accents */
+  --color-gold:        #c8a84b;  /* Primary accent — gold */
+  --color-gold-dim:    #7a6430;  /* Muted gold for borders */
+  --color-gold-bright: #f5d878;  /* Hover gold */
+  --color-solar:       #f57c20;  /* Sun / solar amber */
+  --color-saffron:     #e85c20;  /* Hindu festival accent */
+  --color-moon-silver: #a8c0d8;  /* Lunar elements */
+  --color-moon-bright: #ddeeff;  /* Purnima glow */
+
+  /* Semantic festival colors */
+  --color-diwali:      #e8a040;
+  --color-holi:        #c060f0;
+  --color-navratri:    #c83030;
+  --color-eid:         #1a9e88;
+  --color-christmas:   #2a9048;
+  --color-janmashtami: #4040c8;
+  --color-purnima:     #90b8f0;
+  --color-ekadashi:    #c8a850;
+  --color-eclipse:     #c82020;
+  --color-national:    #e8581a;
+  --color-astronomical:#4090d0;
+
+  /* Text */
+  --color-text-primary:  #f0e8d0; /* Warm cream */
+  --color-text-secondary:#9a9080; /* Muted */
+  --color-text-tertiary: #5a5448; /* Dimmed */
+  --color-text-gold:     #c8a84b;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Glassmorphism */
+  --glass-bg:     rgba(8, 7, 18, 0.72);
+  --glass-border: rgba(200, 168, 75, 0.18);
+  --glass-blur:   blur(16px);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.6);
+
+  /* Fonts */
+  --font-display: 'Cinzel', serif;
+  --font-devanagari: 'Noto Sans Devanagari', sans-serif;
+  --font-data: 'Rajdhani', sans-serif;
+
+  /* Font Sizes */
+  --text-xs:   13px;
+  --text-sm:   15px;
+  --text-base: 17px;
+  --text-lg:   20px;
+  --text-xl:   26px;
+  --text-2xl:  34px;
+  --text-3xl:  42px;
+  --text-4xl:  56px;
+  --text-hero: 84px;
+}
