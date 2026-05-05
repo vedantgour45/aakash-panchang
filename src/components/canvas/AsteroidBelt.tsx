@@ -1,6 +1,7 @@
 import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useSolarSystemStore } from '../../store/useSolarSystemStore';
 
 function generateAsteroidData(count: number, radiusMin: number, radiusMax: number) {
   const positions: THREE.Matrix4[] = [];
@@ -92,6 +93,8 @@ const AsteroidSubset = ({
 
 export const AsteroidBelt = () => {
   const perType = 600;
+  const selectedPlanet = useSolarSystemStore((s) => s.selectedPlanet);
+  if (selectedPlanet !== null) return null;
 
   return (
     <>

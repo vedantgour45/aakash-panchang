@@ -24,12 +24,7 @@ import {
   type FestivalCategory,
 } from '@ishubhamx/panchangam-js';
 import type { ComprehensivePanchangData, LocationCoords, KundliData, MatchResult } from '../types/astrology';
-
-const DEFAULT_LOCATION: LocationCoords = {
-  lat: parseFloat(import.meta.env.VITE_DEFAULT_LAT || '12.9716'),
-  lon: parseFloat(import.meta.env.VITE_DEFAULT_LON || '77.5946'),
-  tzone: import.meta.env.VITE_DEFAULT_TZ || 'Asia/Kolkata'
-};
+import { DEFAULT_LOCATION } from '../lib/defaults';
 
 const NAKSHATRA_LORDS = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury'];
 

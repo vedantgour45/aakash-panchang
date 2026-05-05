@@ -21,10 +21,13 @@ export const Planet = ({ data }: PlanetProps) => {
   const setHoveredPlanet = useSolarSystemStore(state => state.setHoveredPlanet);
   const triggerFlyTo = useSolarSystemStore(state => state.triggerFlyTo);
   const selectedPlanet = useSolarSystemStore(state => state.selectedPlanet);
-  
+
   const [isHovered, setIsHovered] = useState(false);
   const isSelected = selectedPlanet === data.name;
   const isAnotherSelected = selectedPlanet !== null && !isSelected;
+  // Earth and Moon are paired — when either is selected, both stay visible
+  const isEarthMoonPair = (data.name === 'earth' && selectedPlanet === 'moon');
+  const visibleInScene = !isAnotherSelected || isEarthMoonPair;
 
   const [initialRotation] = useState(() => Math.random() * Math.PI * 2);
 
@@ -98,7 +101,7 @@ export const Planet = ({ data }: PlanetProps) => {
   });
 
   return (
-    <group ref={orbitGroupRef} name={`${data.name}-orbit-group`}>
+    <group ref={orbitGroupRef} name={`${data.name}-orbit-group`} visible={visibleInScene}>
       {/* Orbital ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={1}>
         <ringGeometry args={[data.distance - 0.15, data.distance + 0.15, 180]} />

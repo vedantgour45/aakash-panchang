@@ -57,6 +57,8 @@ export const Sun = () => {
   const [isHovered, setIsHovered] = useState(false);
 
   const triggerFlyTo = useSolarSystemStore(s => s.triggerFlyTo);
+  const selectedPlanet = useSolarSystemStore(s => s.selectedPlanet);
+  const visibleInScene = selectedPlanet === null || selectedPlanet === 'sun';
 
   const glowTexture = useMemo(() => createGlowTexture(), []);
   const coronaTexture = useMemo(() => createCoronaTexture(), []);
@@ -85,7 +87,7 @@ export const Sun = () => {
   });
 
   return (
-    <group>
+    <group visible={visibleInScene}>
       {/* Core plasma sphere with custom shader */}
       <mesh
         name="sun"

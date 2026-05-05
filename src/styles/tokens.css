@@ -1,39 +1,133 @@
+/*
+ * Manuscript Light theme (default) — warm parchment, ink charcoal, saffron + ink-blue accents.
+ * `[data-theme="cosmos"]` override flips the surface stack to dark glass for the 3D landing scene.
+ */
+
 :root {
-  /* Backgrounds */
-  --color-void:        #04030a;  /* Primary canvas — near-black space */
-  --color-deep-space:  #0a0818;  /* Secondary surfaces */
-  --color-panel-bg:    rgba(8, 7, 18, 0.72); /* Glassmorphism panel base */
-  --color-panel-border:rgba(200, 168, 75, 0.18); /* Gold glass border */
+  /* ── Raw palette ──────────────────────────────────────────── */
+
+  /* Paper (light surfaces) */
+  --paper-base:    #f3ecdc;
+  --paper-warm:    #f8f1e3;
+  --paper-shade:   #e8dcc1;
+  --paper-fold:    #d6c5a3;
+
+  /* Ink (text) */
+  --ink-deep:      #1f1d1a;
+  --ink-mid:       #5b524a;
+  --ink-faint:     #9a8e80;
+  --ink-ghost:     #c4b8a8;
 
   /* Accents */
-  --color-gold:        #c8a84b;  /* Primary accent — gold */
-  --color-gold-dim:    #7a6430;  /* Muted gold for borders */
-  --color-gold-bright: #f5d878;  /* Hover gold */
-  --color-solar:       #f57c20;  /* Sun / solar amber */
-  --color-saffron:     #e85c20;  /* Hindu festival accent */
-  --color-moon-silver: #a8c0d8;  /* Lunar elements */
-  --color-moon-bright: #ddeeff;  /* Purnima glow */
+  --saffron:       #c2410c;       /* Hindu / warm */
+  --saffron-soft:  #e88a4a;
+  --saffron-deep:  #8a2c08;
+  --ink-blue:      #1e3a8a;       /* Cool / data */
+  --ink-blue-soft: #4f6dc4;
+  --gold-leaf:     #a68028;       /* Manuscript gold */
+  --gold-leaf-bright: #d4a83d;
 
-  /* Semantic festival colors */
-  --color-diwali:      #e8a040;
-  --color-holi:        #c060f0;
-  --color-navratri:    #c83030;
-  --color-eid:         #1a9e88;
-  --color-christmas:   #2a9048;
-  --color-janmashtami: #4040c8;
-  --color-purnima:     #90b8f0;
-  --color-ekadashi:    #c8a850;
-  --color-eclipse:     #c82020;
-  --color-national:    #e8581a;
-  --color-astronomical:#4090d0;
+  /* Status (tuned to read on cream) */
+  --good-light:    #15803d;
+  --warn-light:    #b45309;
+  --bad-light:     #b91c1c;
 
-  /* Text */
-  --color-text-primary:  #f0e8d0; /* Warm cream */
-  --color-text-secondary:#9a9080; /* Muted */
-  --color-text-tertiary: #5a5448; /* Dimmed */
-  --color-text-gold:     #c8a84b;
+  /* Cosmos palette (preserved for the 3D-scene HUD) */
+  --void:          #04030a;
+  --deep-space:    #0a0818;
+  --space-glass:   rgba(8, 7, 18, 0.72);
+  --gold:          #c8a84b;
+  --gold-dim:      #7a6430;
+  --gold-bright:   #f5d878;
+  --cream-text:    #f0e8d0;
+  --cream-text-dim:#9a9080;
 
-  /* Spacing scale */
+  /* ── Themed tokens (resolve to one or the other below) ───── */
+
+  /* Defaults are LIGHT theme */
+  --bg-body:           var(--paper-base);
+  --bg-elevated:       var(--paper-warm);
+  --bg-card:           #fdfaf4;
+  --bg-card-hover:     #ffffff;
+  --bg-subtle:         rgba(31, 29, 26, 0.04);
+  --bg-translucent:    rgba(253, 250, 244, 0.88);
+
+  --text-primary:      var(--ink-deep);
+  --text-secondary:    var(--ink-mid);
+  --text-tertiary:     var(--ink-faint);
+  --text-on-accent:    #fdfaf4;
+
+  --border-hairline:   rgba(31, 29, 26, 0.08);
+  --border-default:    rgba(31, 29, 26, 0.12);
+  --border-strong:     rgba(31, 29, 26, 0.22);
+  --border-paper:      var(--paper-fold);
+
+  --accent-warm:       var(--saffron);
+  --accent-warm-soft:  var(--saffron-soft);
+  --accent-cool:       var(--ink-blue);
+  --accent-cool-soft:  var(--ink-blue-soft);
+  --accent-gold:       var(--gold-leaf);
+  --accent-gold-bright:var(--gold-leaf-bright);
+
+  --status-good:       var(--good-light);
+  --status-warn:       var(--warn-light);
+  --status-bad:        var(--bad-light);
+
+  --shadow-sm:         0 1px 2px rgba(31, 29, 26, 0.04);
+  --shadow-md:         0 2px 8px rgba(31, 29, 26, 0.08);
+  --shadow-lg:         0 8px 24px rgba(31, 29, 26, 0.10);
+  --shadow-card:       0 1px 3px rgba(31, 29, 26, 0.06), 0 1px 2px rgba(31, 29, 26, 0.04);
+
+  /* Backwards-compat tokens read by older tailwind colour-class strings */
+  --color-void:           var(--paper-base);
+  --color-deep-space:     var(--paper-warm);
+  --color-panel-bg:       var(--bg-card);
+  --color-panel-border:   var(--border-default);
+  --color-text-primary:   var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary:  var(--text-tertiary);
+  --color-text-gold:      var(--accent-gold);
+  --color-gold:           var(--accent-gold);
+  --color-gold-dim:       var(--gold-leaf);
+  --color-gold-bright:    var(--accent-gold-bright);
+  --color-solar:          var(--saffron);
+  --color-saffron:        var(--saffron);
+  --color-saffron-dim:    var(--saffron-deep);
+  --color-moon-silver:    #6b7d96;
+  --color-moon-bright:    #2a3a52;
+
+  /* Festival category accents (re-tinted for paper background) */
+  --color-cat-hindu:     var(--saffron);
+  --color-cat-islamic:   #047857;
+  --color-cat-christian: #1e40af;
+  --color-cat-sikh:      #b45309;
+  --color-cat-national:  #b91c1c;
+  --color-cat-other:     #475569;
+
+  /* Festival vivid swatches (kept for legacy uses) */
+  --color-diwali:      #c2410c;
+  --color-holi:        #be185d;
+  --color-navratri:    #b91c1c;
+  --color-eid:         #047857;
+  --color-christmas:   #15803d;
+  --color-janmashtami: #1d4ed8;
+  --color-purnima:     #2563eb;
+  --color-ekadashi:    #a16207;
+  --color-eclipse:     #b91c1c;
+  --color-national:    #b91c1c;
+  --color-astronomical:#1e40af;
+
+  --color-good:        var(--good-light);
+  --color-warning:     var(--warn-light);
+  --color-bad:         var(--bad-light);
+
+  /* Glass tokens — adapt by theme */
+  --glass-bg:          var(--bg-card);
+  --glass-border:      var(--border-default);
+  --glass-blur:        blur(0px);
+  --glass-shadow:      var(--shadow-card);
+
+  /* Spacing scale (4px grid) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -44,32 +138,103 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Radius — softer, manuscript-ish */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  /* Glassmorphism */
-  --glass-bg:     rgba(8, 7, 18, 0.72);
-  --glass-border: rgba(200, 168, 75, 0.18);
-  --glass-blur:   blur(16px);
-  --glass-shadow: 0 8px 32px rgba(0,0,0,0.6);
-
   /* Fonts */
-  --font-display: 'Cinzel', serif;
-  --font-devanagari: 'Noto Sans Devanagari', sans-serif;
-  --font-data: 'Rajdhani', sans-serif;
+  --font-display:           'Cormorant Garamond', 'Cinzel', serif;
+  --font-display-decorative:'Cinzel Decorative', 'Cormorant Garamond', serif;
+  --font-body:              'Inter', system-ui, sans-serif;
+  --font-data:              'JetBrains Mono', 'Rajdhani', monospace;
+  --font-mono:              'JetBrains Mono', monospace;
+  --font-sans:              'Inter', sans-serif;
+  --font-dev-heading:       'Tiro Devanagari Hindi', serif;
+  --font-dev-body:          'Noto Sans Devanagari', sans-serif;
 
-  /* Font Sizes */
-  --text-xs:   13px;
-  --text-sm:   15px;
-  --text-base: 17px;
-  --text-lg:   20px;
-  --text-xl:   26px;
-  --text-2xl:  34px;
-  --text-3xl:  42px;
-  --text-4xl:  56px;
-  --text-hero: 84px;
+  /* Type scale (D — tightened) */
+  --text-xs:    12px;
+  --text-sm:    14px;
+  --text-base:  16px;
+  --text-lg:    18px;
+  --text-xl:    22px;
+  --text-2xl:   28px;
+  --text-3xl:   36px;
+  --text-4xl:   46px;
+  --text-hero:  68px;
+
+  /* Page shell */
+  --page-pt: 5rem;
+  --page-pb: 2rem;
+}
+
+/* ── Cosmos theme: applied on the landing 3D page — restores dark glass HUD ── */
+[data-theme="cosmos"] {
+  --bg-body:           var(--void);
+  --bg-elevated:       var(--deep-space);
+  --bg-card:           var(--space-glass);
+  --bg-card-hover:     rgba(20, 16, 35, 0.85);
+  --bg-subtle:         rgba(255, 255, 255, 0.04);
+  --bg-translucent:    rgba(8, 7, 18, 0.72);
+
+  --text-primary:      var(--cream-text);
+  --text-secondary:    var(--cream-text-dim);
+  --text-tertiary:     #5a5448;
+  --text-on-accent:    var(--void);
+
+  --border-hairline:   rgba(230, 195, 135, 0.12);
+  --border-default:    rgba(200, 168, 75, 0.18);
+  --border-strong:     rgba(200, 168, 75, 0.4);
+  --border-paper:      rgba(200, 168, 75, 0.18);
+
+  --accent-warm:       #ff8800;
+  --accent-warm-soft:  #ffb060;
+  --accent-cool:       #88AAFF;
+  --accent-cool-soft:  #aac4ff;
+  --accent-gold:       var(--gold);
+  --accent-gold-bright:var(--gold-bright);
+
+  --status-good:       #4ade80;
+  --status-warn:       #fbbf24;
+  --status-bad:        #f87171;
+
+  --shadow-sm:         0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md:         0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:         0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-card:       0 8px 32px rgba(0, 0, 0, 0.6);
+
+  --color-void:           var(--void);
+  --color-deep-space:     var(--deep-space);
+  --color-panel-bg:       var(--space-glass);
+  --color-panel-border:   rgba(200, 168, 75, 0.18);
+  --color-text-primary:   var(--cream-text);
+  --color-text-secondary: var(--cream-text-dim);
+  --color-text-tertiary:  #5a5448;
+  --color-gold:           var(--gold);
+  --color-gold-dim:       var(--gold-dim);
+  --color-gold-bright:    var(--gold-bright);
+  --color-solar:          #f57c20;
+  --color-saffron:        #e85c20;
+  --color-saffron-dim:    #8a3a14;
+  --color-moon-silver:    #a8c0d8;
+  --color-moon-bright:    #ddeeff;
+
+  --color-cat-hindu:     #e8a040;
+  --color-cat-islamic:   #1a9e88;
+  --color-cat-christian: #4090d0;
+  --color-cat-sikh:      #c8a850;
+  --color-cat-national:  #e8581a;
+  --color-cat-other:     #90b8f0;
+
+  --color-good:        #4ade80;
+  --color-warning:     #fbbf24;
+  --color-bad:         #f87171;
+
+  --glass-bg:          var(--space-glass);
+  --glass-border:      rgba(200, 168, 75, 0.18);
+  --glass-blur:        blur(16px);
+  --glass-shadow:      0 8px 32px rgba(0, 0, 0, 0.6);
 }

@@ -3,41 +3,70 @@
 @import './animations.css';
 
 @theme {
-  --font-display: var(--font-display);
-  --font-devanagari: var(--font-devanagari);
+  --font-display:     var(--font-display);
+  --font-body:        var(--font-body);
+  --font-data:        var(--font-data);
+  --font-sans:        var(--font-sans);
+  --font-mono:        var(--font-mono);
+  --font-dev-heading: var(--font-dev-heading);
+  --font-dev-body:    var(--font-dev-body);
 
-  --color-void: var(--color-void);
-  --color-space: var(--color-deep-space);
-  --color-panel: var(--color-panel-bg);
-  --color-border: var(--color-panel-border);
-  --color-primary: var(--color-text-primary);
-  --color-secondary: var(--color-text-secondary);
-  --color-tertiary: var(--color-text-tertiary);
-  --color-gold: var(--color-gold);
-  --color-gold-dim: var(--color-gold-dim);
-  --color-gold-bright: var(--color-gold-bright);
-  --color-solar: var(--color-solar);
-  --color-saffron: var(--color-saffron);
+  --color-void:        var(--color-void);
+  --color-space:       var(--color-deep-space);
+  --color-panel:       var(--color-panel-bg);
+  --color-panel-bg:    var(--color-panel-bg);
+  --color-panel-border:var(--color-panel-border);
+  --color-border:      var(--color-panel-border);
+  --color-primary:     var(--text-primary);
+  --color-secondary:   var(--text-secondary);
+  --color-tertiary:    var(--text-tertiary);
+  --color-ink:         var(--ink-deep);
+  --color-paper:       var(--paper-base);
+  --color-paper-warm:  var(--paper-warm);
+  --color-paper-shade: var(--paper-shade);
+  --color-paper-fold:  var(--paper-fold);
+
+  --color-gold:        var(--accent-gold);
+  --color-gold-dim:    var(--gold-leaf);
+  --color-gold-bright: var(--accent-gold-bright);
+  --color-saffron:     var(--saffron);
+  --color-saffron-soft:var(--saffron-soft);
+  --color-saffron-dim: var(--saffron-deep);
+  --color-ink-blue:    var(--ink-blue);
+  --color-ink-blue-soft:var(--ink-blue-soft);
+  --color-solar:       var(--color-solar);
   --color-moon-silver: var(--color-moon-silver);
   --color-moon-bright: var(--color-moon-bright);
-  --color-diwali: var(--color-diwali);
-  --color-holi: var(--color-holi);
-  --color-navratri: var(--color-navratri);
-  --color-eid: var(--color-eid);
-  --color-christmas: var(--color-christmas);
-  --color-janmashtami: var(--color-janmashtami);
-  --color-purnima: var(--color-purnima);
-  --color-ekadashi: var(--color-ekadashi);
-  --color-eclipse: var(--color-eclipse);
-  --color-national: var(--color-national);
+
+  --color-cat-hindu:    var(--color-cat-hindu);
+  --color-cat-islamic:  var(--color-cat-islamic);
+  --color-cat-christian:var(--color-cat-christian);
+  --color-cat-sikh:     var(--color-cat-sikh);
+  --color-cat-national: var(--color-cat-national);
+  --color-cat-other:    var(--color-cat-other);
+
+  --color-diwali:       var(--color-diwali);
+  --color-holi:         var(--color-holi);
+  --color-navratri:     var(--color-navratri);
+  --color-eid:          var(--color-eid);
+  --color-christmas:    var(--color-christmas);
+  --color-janmashtami:  var(--color-janmashtami);
+  --color-purnima:      var(--color-purnima);
+  --color-ekadashi:     var(--color-ekadashi);
+  --color-eclipse:      var(--color-eclipse);
+  --color-national:     var(--color-national);
   --color-astronomical: var(--color-astronomical);
+
+  --color-good:    var(--status-good);
+  --color-warning: var(--status-warn);
+  --color-bad:     var(--status-bad);
 }
 
 @layer base {
   body {
-    background-color: var(--color-void);
-    color: var(--color-primary);
-    font-family: var(--font-data);
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow: hidden;
@@ -46,23 +75,34 @@
     width: 100vw;
     height: 100vh;
     touch-action: none;
-  }
-  
-  /* Disable default cursor, since we will use CosmicCursor */
-  * {
-    cursor: none !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: 0.025em;
+    letter-spacing: 0.01em;
+    color: var(--text-primary);
   }
-  
-  /* Gold focus rings for accessibility */
+
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--accent-gold);
     outline-offset: 2px;
   }
+
+  input, textarea, select {
+    background-color: var(--bg-card);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--text-tertiary);
+  }
+}
+
+/* CosmicCursor: scope cursor:none to landing canvas only */
+[data-cosmic-cursor="on"] *,
+[data-cosmic-cursor="on"] {
+  cursor: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,27 +113,76 @@
   }
 }
 
-/* Custom scrollbar — minimal, dark, gold accent */
+/* Scrollbar — paper-friendly defaults, gold-leaf on cosmos */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
-
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(230, 195, 135, 0.15);
+  background: rgba(31, 29, 26, 0.18);
   border-radius: 999px;
   transition: background 0.3s ease;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(230, 195, 135, 0.35);
+  background: rgba(31, 29, 26, 0.32);
 }
-
+[data-theme="cosmos"] ::-webkit-scrollbar-thumb {
+  background: rgba(230, 195, 135, 0.2);
+}
+[data-theme="cosmos"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 195, 135, 0.4);
+}
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(230, 195, 135, 0.15) transparent;
+  scrollbar-color: rgba(31, 29, 26, 0.18) transparent;
+}
+[data-theme="cosmos"] * {
+  scrollbar-color: rgba(230, 195, 135, 0.2) transparent;
+}
+
+/* Page-level helpers */
+.page-shell {
+  padding-top: var(--page-pt);
+  padding-bottom: var(--page-pb);
+}
+
+/* Manuscript decorative ornament — used as section dividers */
+.ms-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--accent-gold);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ms-divider::before,
+.ms-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-paper), transparent);
+}
+
+/* Subtle paper-grain noise on the body for a printed-page feel */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(rgba(31,29,26,0.025) 1px, transparent 1px),
+    radial-gradient(rgba(31,29,26,0.015) 1px, transparent 1px);
+  background-size: 4px 4px, 7px 7px;
+  background-position: 0 0, 2px 2px;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+[data-theme="cosmos"] body::before {
+  opacity: 0;
 }

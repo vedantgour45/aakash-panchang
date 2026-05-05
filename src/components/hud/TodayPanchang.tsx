@@ -18,12 +18,12 @@ export const TodayPanchang = () => {
 
   return (
     <GlassPanel className="p-4 w-64 border-gold-dim overflow-hidden relative">
-      <div className="absolute top-0 right-0 px-2 py-0.5 bg-gold/10 text-[7px] text-gold/40 tracking-[0.2em] uppercase font-data rounded-bl-lg">
+      <div className="absolute top-0 right-0 px-2 py-0.5 bg-gold/10 text-[8px] text-gold/40 tracking-[0.2em] uppercase font-data rounded-bl-lg">
         {panchang?.provider || 'Syncing...'}
       </div>
 
       <div className="flex justify-between items-center mb-3">
-        <h2 className="font-display text-base tracking-widest text-gold drop-shadow-[0_0_8px_rgba(230,195,135,0.4)] transition-all uppercase">Today's Panchang</h2>
+        <h2 className="font-display text-sm tracking-widest text-gold drop-shadow-[0_0_8px_rgba(230,195,135,0.4)] transition-all uppercase">Today's Panchang</h2>
         <div className={`w-2 h-2 rounded-full border border-saffron ${isLoading ? 'animate-ping' : 'animate-pulse'}`} />
       </div>
 
@@ -79,11 +79,11 @@ export const TodayPanchang = () => {
           </div>
 
           <div className="mt-4 pt-3 border-t border-white/5 space-y-2">
-            <div className="flex justify-between items-center text-base tracking-widest group">
+            <div className="flex justify-between items-center text-sm tracking-widest group">
               <span className="text-gold-dim uppercase group-hover:text-gold-bright transition-colors">Sunrise</span>
               <span className="text-gold opacity-80">{panchang?.times.sunrise}</span>
             </div>
-            <div className="flex justify-between items-center text-base tracking-widest group">
+            <div className="flex justify-between items-center text-sm tracking-widest group">
               <span className="text-saffron uppercase group-hover:text-saffron-dim transition-colors">Sunset</span>
               <span className="text-saffron-dim opacity-80">{panchang?.times.sunset}</span>
             </div>

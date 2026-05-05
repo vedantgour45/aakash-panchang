@@ -4,69 +4,15 @@ import { PLANETS } from '../../data/planets';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Globe, Orbit, RotateCw, ThermometerSun } from 'lucide-react';
 
-const TYPE_LABELS: Record<string, string> = {
-  'rocky':      'Rocky Planet',
-  'gas-giant':  'Gas Giant',
-  'ice-giant':  'Ice Giant',
-  'star':       'Star',
-  'satellite':  'Natural Satellite',
-};
-
-const FACTS: Record<string, { label: string; value: string; icon: typeof Globe }[]> = {
-  mercury: [
-    { label: 'Type', value: 'Terrestrial', icon: Globe },
-    { label: 'Orbital Period', value: '88 days', icon: Orbit },
-    { label: 'Day Length', value: '58.6 Earth days', icon: RotateCw },
-    { label: 'Avg Temp', value: '167°C', icon: ThermometerSun },
-  ],
-  venus: [
-    { label: 'Type', value: 'Terrestrial', icon: Globe },
-    { label: 'Orbital Period', value: '225 days', icon: Orbit },
-    { label: 'Day Length', value: '243 Earth days', icon: RotateCw },
-    { label: 'Avg Temp', value: '464°C', icon: ThermometerSun },
-  ],
-  earth: [
-    { label: 'Type', value: 'Terrestrial', icon: Globe },
-    { label: 'Orbital Period', value: '365.25 days', icon: Orbit },
-    { label: 'Day Length', value: '24 hours', icon: RotateCw },
-    { label: 'Avg Temp', value: '15°C', icon: ThermometerSun },
-  ],
-  mars: [
-    { label: 'Type', value: 'Terrestrial', icon: Globe },
-    { label: 'Orbital Period', value: '687 days', icon: Orbit },
-    { label: 'Day Length', value: '24.6 hours', icon: RotateCw },
-    { label: 'Avg Temp', value: '-65°C', icon: ThermometerSun },
-  ],
-  jupiter: [
-    { label: 'Type', value: 'Gas Giant', icon: Globe },
-    { label: 'Orbital Period', value: '11.86 years', icon: Orbit },
-    { label: 'Day Length', value: '9.9 hours', icon: RotateCw },
-    { label: 'Avg Temp', value: '-110°C', icon: ThermometerSun },
-  ],
-  saturn: [
-    { label: 'Type', value: 'Gas Giant', icon: Globe },
-    { label: 'Orbital Period', value: '29.46 years', icon: Orbit },
-    { label: 'Day Length', value: '10.7 hours', icon: RotateCw },
-    { label: 'Avg Temp', value: '-140°C', icon: ThermometerSun },
-  ],
-  uranus: [
-    { label: 'Type', value: 'Ice Giant', icon: Globe },
-    { label: 'Orbital Period', value: '84 years', icon: Orbit },
-    { label: 'Day Length', value: '17.2 hours', icon: RotateCw },
-    { label: 'Avg Temp', value: '-195°C', icon: ThermometerSun },
-  ],
-  neptune: [
-    { label: 'Type', value: 'Ice Giant', icon: Globe },
-    { label: 'Orbital Period', value: '164.8 years', icon: Orbit },
-    { label: 'Day Length', value: '16.1 hours', icon: RotateCw },
-    { label: 'Avg Temp', value: '-200°C', icon: ThermometerSun },
-  ],
-  sun: [
-    { label: 'Type', value: 'G-type Star', icon: Globe },
-    { label: 'Surface Temp', value: '5,500°C', icon: ThermometerSun },
-    { label: 'Core Temp', value: '15M°C', icon: ThermometerSun },
-    { label: 'Age', value: '4.6 billion yrs', icon: Orbit },
-  ],
+const ICON_FOR_LABEL: Record<string, typeof Globe> = {
+  'Type':           Globe,
+  'Orbital Period': Orbit,
+  'Day Length':     RotateCw,
+  'Avg Temp':       ThermometerSun,
+  'Surface Temp':   ThermometerSun,
+  'Core Temp':      ThermometerSun,
+  'Age':            Orbit,
+  'Distance':       Globe,
 };
 
 export const PlanetCard = () => {
@@ -74,19 +20,33 @@ export const PlanetCard = () => {
   const setSelectedPlanet = useSolarSystemStore(state => state.setSelectedPlanet);
 
   const planetData = PLANETS.find((p) => p.name === selectedPlanet);
-  const facts = selectedPlanet ? FACTS[selectedPlanet] : undefined;
 
   return (
     <AnimatePresence>
       {planetData && (
         <>
-          {/* Overlay to intercept clicks and blur background */}
+          {/* Click-catch layer — invisible, only here so empty-space clicks dismiss the card */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedPlanet(null)}
-            className="fixed inset-0 z-40 bg-[#02050a]/70 backdrop-blur-2xl pointer-events-auto"
+            className="fixed inset-0 z-40 pointer-events-auto"
+          />
+
+          {/* Right-side gradient that hosts the panel without obscuring the planet */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            aria-hidden
+            className="fixed top-0 right-0 bottom-0 w-[55%] md:w-[40%] lg:w-[30%] z-40 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(to right, transparent 0%, rgba(2,5,10,0.55) 35%, rgba(2,5,10,0.92) 100%)',
+              backdropFilter: 'blur(2px)',
+            }}
           />
 
           <motion.div
@@ -94,79 +54,70 @@ export const PlanetCard = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 40 }}
             transition={{ type: 'spring', stiffness: 200, damping: 24 }}
-            className="fixed right-4 md:right-8 top-1/2 -translate-y-1/2 w-80 max-h-[90vh] pointer-events-auto z-50 overflow-y-auto rounded-2xl custom-scrollbar"
+            className="fixed right-4 md:right-8 top-28 md:top-32 bottom-6 w-80 pointer-events-auto z-50 overflow-y-auto rounded-2xl"
           >
-            <GlassPanel className="p-0 overflow-hidden bg-black/80 border-white/10" style={{
-              boxShadow: `0 0 50px ${planetData.glowColor}33, 0 20px 80px rgba(0,0,0,0.95)`,
-            }}>
-            {/* Header with color accent */}
-            <div 
-              className="h-1 w-full"
-              style={{ 
-                background: `linear-gradient(90deg, ${planetData.color}, ${planetData.glowColor}, transparent)`,
-              }}
-            />
-            
-            <div className="p-6">
-              <button 
-                onClick={() => setSelectedPlanet(null)}
-                className="absolute top-4 right-4 text-secondary hover:text-white transition-colors"
-                aria-label="Close planet details"
-              >
-                <X size={18} />
-              </button>
-              
-              <div className="mb-6 relative">
-                <span className="text-sm text-solar tracking-[0.4em] uppercase font-display block mb-1 opacity-70">
-                  {TYPE_LABELS[planetData.type] ?? 'Cosmic Body'}
-                </span>
-                <h2 className="font-display text-4xl text-primary tracking-widest uppercase mb-1">
-                  {planetData.displayName}
-                </h2>
-                <p className="font-dev-heading tracking-wide drop-shadow-[0_0_8px_rgba(230,195,135,0.4)] text-2xl text-secondary mb-3">
-                  {planetData.displayNameHindi}
-                </p>
-                <div 
-                  className="h-0.5 w-20" 
-                  style={{ 
-                    backgroundColor: planetData.color,
-                    boxShadow: `0 0 12px ${planetData.color}`
-                  }} 
-                />
-              </div>
-              
-              <div className="mb-6 p-4 bg-white/5 border border-white/5 rounded-lg">
-                <p className="font-data text-base text-secondary leading-relaxed italic opacity-90">
-                  &ldquo;{planetData.description}&rdquo;
-                </p>
-              </div>
-              
-              {/* Fact Grid */}
-              {facts && (
+            <GlassPanel
+              className="p-0 overflow-hidden bg-black/80 border-white/10"
+              style={{ boxShadow: `0 0 50px ${planetData.glowColor}33, 0 20px 80px rgba(0,0,0,0.95)` }}
+            >
+              <div
+                className="h-1 w-full"
+                style={{ background: `linear-gradient(90deg, ${planetData.color}, ${planetData.glowColor}, transparent)` }}
+              />
+
+              <div className="p-6">
+                <button
+                  onClick={() => setSelectedPlanet(null)}
+                  className="absolute top-4 right-4 text-secondary hover:text-white transition-colors"
+                  aria-label="Close planet details"
+                >
+                  <X size={18} />
+                </button>
+
+                <div className="mb-6 relative">
+                  <span className="text-xs text-solar tracking-[0.4em] uppercase font-display block mb-1 opacity-70">
+                    {planetData.typeLabel}
+                  </span>
+                  <h2 className="font-display text-3xl text-primary tracking-widest uppercase mb-1">
+                    {planetData.displayName}
+                  </h2>
+                  <p className="font-dev-heading tracking-wide drop-shadow-[0_0_8px_rgba(230,195,135,0.4)] text-2xl text-secondary mb-3">
+                    {planetData.displayNameHindi}
+                  </p>
+                  <div
+                    className="h-0.5 w-20"
+                    style={{ backgroundColor: planetData.color, boxShadow: `0 0 12px ${planetData.color}` }}
+                  />
+                </div>
+
+                <div className="mb-6 p-4 bg-white/5 border border-white/5 rounded-lg">
+                  <p className="font-data text-sm text-secondary leading-relaxed italic opacity-90">
+                    &ldquo;{planetData.description}&rdquo;
+                  </p>
+                </div>
+
                 <div className="grid grid-cols-2 gap-3 mb-4">
-                  {facts.map((fact) => {
-                    const Icon = fact.icon;
+                  {planetData.facts.map((fact) => {
+                    const Icon = ICON_FOR_LABEL[fact.label] ?? Globe;
                     return (
                       <div key={fact.label} className="p-3 rounded-lg bg-white/5 border border-white/5">
                         <div className="flex items-center gap-1.5 mb-1">
-                          <Icon size={10} className="text-gold/60" />
-                          <span className="text-xs text-secondary tracking-widest uppercase font-data">{fact.label}</span>
+                          <Icon size={11} className="text-gold/60" />
+                          <span className="text-[10px] text-secondary tracking-widest uppercase font-data">{fact.label}</span>
                         </div>
                         <span className="text-xs text-primary font-data tracking-wide">{fact.value}</span>
                       </div>
                     );
                   })}
                 </div>
-              )}
 
-              {/* Close hint */}
-              <div className="text-center mt-2">
-                <span className="text-xs text-tertiary tracking-[0.3em] uppercase font-data">
-                  Click empty space to return
-                </span>
+                <div className="text-center mt-2">
+                  <span className="text-xs text-tertiary tracking-[0.3em] uppercase font-data">
+                    Click empty space to return
+                  </span>
+                </div>
               </div>
-            </div>
-          </GlassPanel>
+            </GlassPanel>
           </motion.div>
         </>
       )}

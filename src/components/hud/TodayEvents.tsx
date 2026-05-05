@@ -1,77 +1,136 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePanchang } from '../../hooks/useAstrology';
+import { useSolarWind, useKpIndex } from '../../hooks/useSpaceWeather';
+import { useGeoMagneticStorms, useNEOs } from '../../hooks/useNasa';
 import { GlassPanel } from '../ui/GlassPanel';
+import { Skeleton } from '../ui/Skeleton';
 import { Calendar, X, Star, Sun, Moon, AlertTriangle, CheckCircle, Sparkles, Flame, Droplets, Wind, Activity } from 'lucide-react';
 import { cn, getTypographyClass } from '../../lib/utils';
 
 const TABS = [
-  { id: 'festivals', label: 'Festivals', icon: Star },
-  { id: 'core', label: 'Core Panchang', icon: Sun },
-  { id: 'muhurtas', label: 'Muhurtas', icon: Sparkles },
+  { id: 'festivals',    label: 'Festivals',    icon: Star },
+  { id: 'core',         label: 'Core Panchang',icon: Sun },
+  { id: 'muhurtas',     label: 'Muhurtas',     icon: Sparkles },
   { id: 'inauspicious', label: 'Inauspicious', icon: AlertTriangle },
-  { id: 'solar', label: 'Solar Weather', icon: Wind },
+  { id: 'solar',        label: 'Solar Weather',icon: Wind },
 ];
+
+type EventType = 'festival' | 'core' | 'good' | 'bad';
+interface Item { icon: typeof Star; label: string; title: string; description?: string; type: EventType }
 
 export const TodayEvents = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('festivals');
   const { data: p, isLoading } = usePanchang();
+  const { data: wind, isLoading: windLoading } = useSolarWind();
+  const { data: kpList, isLoading: kpLoading } = useKpIndex();
+  const { data: storms } = useGeoMagneticStorms();
+  const { data: neos } = useNEOs();
 
-  const festivals = (p?.festivals || []).map(f => ({
-    icon: Star,
-    label: 'Festival',
-    title: f.name,
-    description: f.description || '',
-    type: 'festival' as const,
-  }));
+  const latestKp = kpList?.[kpList.length - 1];
+  const isSolarLoading = windLoading || kpLoading;
 
-  const core = [
-    p?.core.tithi ? { icon: Moon, label: 'Tithi', title: p.core.tithi.name, description: p.core.tithi.paksha, type: 'core' as const } : null,
-    p?.core.nakshatra ? { icon: Star, label: 'Nakshatra', title: p.core.nakshatra.name, description: `Pada ${p.core.nakshatra.pada} · Lord: ${p.core.nakshatra.lord}`, type: 'core' as const } : null,
-    p?.core.yoga ? { icon: Sun, label: 'Yoga', title: p.core.yoga.name, description: '', type: 'core' as const } : null,
-    p?.core.karana ? { icon: Flame, label: 'Karana', title: p.core.karana.name, description: '', type: 'core' as const } : null,
-  ].filter(Boolean);
+  const festivals: Item[] = useMemo(
+    () => (p?.festivals || []).map((f) => ({
+      icon: Star,
+      label: 'Festival',
+      title: f.name,
+      description: f.description || '',
+      type: 'festival',
+    })),
+    [p],
+  );
 
-  const muhurtas = [
-    p?.muhurtas.abhijit ? { icon: Sparkles, label: 'Abhijit Muhurta', title: `${p.muhurtas.abhijit.start} — ${p.muhurtas.abhijit.end}`, description: 'Most auspicious time of the day', type: 'good' as const } : null,
-    p?.muhurtas.brahma ? { icon: Sparkles, label: 'Brahma Muhurta', title: `${p.muhurtas.brahma.start} — ${p.muhurtas.brahma.end}`, description: 'Ideal for meditation and spiritual practices', type: 'good' as const } : null,
-    p?.muhurtas.govardhan ? { icon: Sparkles, label: 'Govardhan Muhurta', title: `${p.muhurtas.govardhan.start} — ${p.muhurtas.govardhan.end}`, description: '', type: 'good' as const } : null,
-    ...(p?.muhurtas.durMuhurta || []).map((d) => ({ icon: AlertTriangle, label: 'Dur Muhurta', title: `${d.start} — ${d.end}`, description: 'Avoid starting new ventures', type: 'bad' as const })),
-  ].filter(Boolean);
+  const core: Item[] = useMemo(() => {
+    if (!p) return [];
+    return [
+      { icon: Moon,    label: 'Tithi',     title: p.core.tithi.name,     description: p.core.tithi.paksha,                                            type: 'core' },
+      { icon: Star,    label: 'Nakshatra', title: p.core.nakshatra.name, description: `Pada ${p.core.nakshatra.pada} · Lord: ${p.core.nakshatra.lord}`, type: 'core' },
+      { icon: Sun,     label: 'Yoga',      title: p.core.yoga.name,      description: '',                                                              type: 'core' },
+      { icon: Flame,   label: 'Karana',    title: p.core.karana.name,    description: '',                                                              type: 'core' },
+    ];
+  }, [p]);
 
-  const inauspicious = [
-    p?.inauspicious.rahuKalam ? { icon: Droplets, label: 'Rahu Kalam', title: `${p.inauspicious.rahuKalam.start} — ${p.inauspicious.rahuKalam.end}`, description: 'Inauspicious period ruled by Rahu', type: 'bad' as const } : null,
-    p?.inauspicious.yamagandaKalam ? { icon: Droplets, label: 'Yamaganda Kalam', title: `${p.inauspicious.yamagandaKalam.start} — ${p.inauspicious.yamagandaKalam.end}`, description: 'Inauspicious period ruled by Yamaganda', type: 'bad' as const } : null,
-    p?.inauspicious.gulikaKalam ? { icon: Droplets, label: 'Gulika Kalam', title: `${p.inauspicious.gulikaKalam.start} — ${p.inauspicious.gulikaKalam.end}`, description: 'Inauspicious period ruled by Gulika', type: 'bad' as const } : null,
-    ...(p?.inauspicious.varjyam || []).map((v) => ({ icon: AlertTriangle, label: v.name, title: `${v.start} — ${v.end}`, description: 'Avoid auspicious activities', type: 'bad' as const })),
-  ].filter(Boolean);
+  const muhurtas: Item[] = useMemo(() => {
+    if (!p) return [];
+    const out: Item[] = [];
+    if (p.muhurtas.abhijit)  out.push({ icon: Sparkles, label: 'Abhijit Muhurta',   title: `${p.muhurtas.abhijit.start} — ${p.muhurtas.abhijit.end}`,   description: 'Most auspicious time of the day',           type: 'good' });
+    if (p.muhurtas.brahma)   out.push({ icon: Sparkles, label: 'Brahma Muhurta',    title: `${p.muhurtas.brahma.start} — ${p.muhurtas.brahma.end}`,     description: 'Ideal for meditation and spiritual practice', type: 'good' });
+    if (p.muhurtas.govardhan) out.push({ icon: Sparkles, label: 'Govardhan Muhurta', title: `${p.muhurtas.govardhan.start} — ${p.muhurtas.govardhan.end}`, description: '', type: 'good' });
+    p.muhurtas.durMuhurta?.forEach((d) =>
+      out.push({ icon: AlertTriangle, label: 'Dur Muhurta', title: `${d.start} — ${d.end}`, description: 'Avoid starting new ventures', type: 'bad' }),
+    );
+    p.auspicious.amritKalam.forEach((a) =>
+      out.push({ icon: CheckCircle, label: a.name, title: `${a.start} — ${a.end}`, description: 'Most auspicious for all activities', type: 'good' }),
+    );
+    return out;
+  }, [p]);
 
-  const auspicious = [
-    ...(p?.auspicious.amritKalam || []).map((a) => ({ icon: CheckCircle, label: a.name, title: `${a.start} — ${a.end}`, description: 'Most auspicious time for all activities', type: 'good' as const })),
-  ];
+  const inauspicious: Item[] = useMemo(() => {
+    if (!p) return [];
+    const out: Item[] = [];
+    if (p.inauspicious.rahuKalam)      out.push({ icon: Droplets,      label: 'Rahu Kalam',      title: `${p.inauspicious.rahuKalam.start} — ${p.inauspicious.rahuKalam.end}`,           description: 'Inauspicious period ruled by Rahu',      type: 'bad' });
+    if (p.inauspicious.yamagandaKalam) out.push({ icon: Droplets,      label: 'Yamaganda Kalam', title: `${p.inauspicious.yamagandaKalam.start} — ${p.inauspicious.yamagandaKalam.end}`, description: 'Inauspicious period ruled by Yamaganda', type: 'bad' });
+    if (p.inauspicious.gulikaKalam)    out.push({ icon: Droplets,      label: 'Gulika Kalam',    title: `${p.inauspicious.gulikaKalam.start} — ${p.inauspicious.gulikaKalam.end}`,       description: 'Inauspicious period ruled by Gulika',    type: 'bad' });
+    p.inauspicious.varjyam.forEach((v) =>
+      out.push({ icon: AlertTriangle, label: v.name, title: `${v.start} — ${v.end}`, description: 'Avoid auspicious activities', type: 'bad' }),
+    );
+    return out;
+  }, [p]);
 
-  const solarData = [
-    { icon: Wind, label: 'Solar Wind', title: '340 km/s', description: 'Speed of charged particles from the Sun', type: 'core' as const },
-    { icon: Activity, label: 'Kp Index', title: '2.0 — Quiet', description: 'Geomagnetic activity level is low', type: 'good' as const },
-    { icon: Sun, label: 'Sunspot Number', title: '48', description: 'Moderate solar activity', type: 'core' as const },
-    { icon: Sparkles, label: 'X-Ray Flux', title: 'B3.2', description: 'Background solar flare activity', type: 'core' as const },
-    { icon: AlertTriangle, label: 'Geomagnetic Storm', title: 'G1 — Minor', description: 'Weak power grid fluctuations possible', type: 'bad' as const },
-    { icon: Star, label: 'Aurora Outlook', title: 'Visible at high latitudes', description: 'Aurora may be visible above 60° geomagnetic latitude', type: 'good' as const },
-  ];
-
-  const getFilteredEvents = () => {
-    switch (activeTab) {
-      case 'festivals': return festivals;
-      case 'core': return core;
-      case 'muhurtas': return [...muhurtas, ...auspicious];
-      case 'inauspicious': return inauspicious;
-      case 'solar': return solarData;
-      default: return [];
+  const solarData: Item[] = useMemo(() => {
+    const out: Item[] = [];
+    if (wind && wind.speed > 0) {
+      out.push({
+        icon: Wind,
+        label: 'Solar Wind',
+        title: `${Math.round(wind.speed)} km/s`,
+        description: wind.density > 0 ? `Density ${wind.density.toFixed(1)} p/cm³` : 'Speed of charged particles from the Sun',
+        type: 'core',
+      });
     }
-  };
+    if (latestKp) {
+      const t: EventType = latestKp.kp >= 5 ? 'bad' : latestKp.kp >= 3 ? 'core' : 'good';
+      out.push({
+        icon: Activity,
+        label: 'Kp Index',
+        title: `${latestKp.kp.toFixed(1)} — ${latestKp.status}`,
+        description: latestKp.kp >= 5 ? 'Geomagnetic storm conditions' : latestKp.kp >= 3 ? 'Geomagnetic activity is unsettled' : 'Geomagnetic field is calm',
+        type: t,
+      });
+    }
+    if (storms && storms.length > 0) {
+      const recent = storms[0];
+      out.push({
+        icon: AlertTriangle,
+        label: 'Recent Geomagnetic Storm',
+        title: `Kp ${recent.kpoIndex} · ${recent.peakTime?.split('T')[0] || ''}`,
+        description: 'NOAA-classified geomagnetic disturbance',
+        type: 'bad',
+      });
+    }
+    if (neos && neos.length > 0) {
+      const hazardous = neos.filter((n) => n.isPotentiallyHazardous).length;
+      out.push({
+        icon: Star,
+        label: 'Near-Earth Objects (today)',
+        title: `${neos.length} tracked${hazardous > 0 ? ` · ${hazardous} hazardous` : ''}`,
+        description: 'NASA NeoWs feed',
+        type: hazardous > 0 ? 'bad' : 'core',
+      });
+    }
+    return out;
+  }, [wind, latestKp, storms, neos]);
 
-  const filteredEvents = getFilteredEvents();
+  const events =
+    activeTab === 'festivals'    ? festivals    :
+    activeTab === 'core'         ? core         :
+    activeTab === 'muhurtas'     ? muhurtas     :
+    activeTab === 'inauspicious' ? inauspicious :
+    activeTab === 'solar'        ? solarData    : [];
+
+  const showSkeleton = (activeTab === 'solar' && isSolarLoading) || (activeTab !== 'solar' && isLoading);
 
   return (
     <>
@@ -109,7 +168,6 @@ export const TodayEvents = () => {
               className="fixed left-4 right-4 bottom-4 md:left-8 md:right-8 md:bottom-8 lg:left-12 lg:right-12 lg:bottom-12 top-32 z-[60] pointer-events-auto"
             >
               <GlassPanel className="w-full h-full flex flex-col border-gold/30 bg-black/60 shadow-2xl backdrop-blur-3xl overflow-hidden rounded-3xl">
-                {/* Header */}
                 <div className="flex items-center justify-between px-8 py-6 border-b border-white/10 shrink-0">
                   <div className="flex items-center gap-4">
                     <Calendar className="w-7 h-7 text-gold" />
@@ -128,7 +186,6 @@ export const TodayEvents = () => {
                   </button>
                 </div>
 
-                {/* Tabs */}
                 <div className="flex items-center gap-2 px-8 py-4 border-b border-white/5 shrink-0 overflow-x-auto">
                   {TABS.map(tab => {
                     const Icon = tab.icon;
@@ -147,28 +204,26 @@ export const TodayEvents = () => {
                   })}
                 </div>
 
-                {/* Content */}
                 <div className="flex-1 overflow-y-auto px-8 py-6">
-                  {isLoading ? (
-                    <div className="flex items-center justify-center h-full">
-                      <p className="text-base text-secondary tracking-widest uppercase">Loading events...</p>
+                  {showSkeleton ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} variant="card" className="h-24" />)}
                     </div>
-                  ) : filteredEvents.length > 0 ? (
+                  ) : events.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start content-start">
-                      {filteredEvents.map((event, i) => {
-                        const e = event as { icon: any; label: string; title: string; description?: string; type: string };
-                        const Icon = e.icon;
-                        const colors = {
+                      {events.map((event, i) => {
+                        const Icon = event.icon;
+                        const colors: Record<EventType, string> = {
                           festival: 'border-gold/20 bg-gold/5 hover:border-gold/40',
-                          core: 'border-purple-500/20 bg-purple-500/5 hover:border-purple-500/40',
-                          good: 'border-green-500/20 bg-green-500/5 hover:border-green-500/40',
-                          bad: 'border-red-500/20 bg-red-500/5 hover:border-red-500/40',
+                          core:     'border-cat-other/20 bg-cat-other/5 hover:border-cat-other/40',
+                          good:     'border-good/20 bg-good/5 hover:border-good/40',
+                          bad:      'border-bad/20 bg-bad/5 hover:border-bad/40',
                         };
-                        const iconColors = {
+                        const iconColors: Record<EventType, string> = {
                           festival: 'text-gold bg-gold/10',
-                          core: 'text-purple-400 bg-purple-500/10',
-                          good: 'text-green-400 bg-green-500/10',
-                          bad: 'text-red-400 bg-red-500/10',
+                          core:     'text-cat-other bg-cat-other/10',
+                          good:     'text-good bg-good/10',
+                          bad:      'text-bad bg-bad/10',
                         };
                         return (
                           <motion.div
@@ -176,17 +231,17 @@ export const TodayEvents = () => {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: i * 0.03 }}
-                            className={`flex flex-col p-4 rounded-xl border transition-all duration-300 w-full ${colors[e.type as keyof typeof colors] || colors.core}`}
+                            className={cn('flex flex-col p-4 rounded-xl border transition-all duration-300 w-full', colors[event.type])}
                           >
                             <div className="flex items-start gap-4">
-                              <div className={`p-2.5 rounded-lg shrink-0 mt-0.5 ${iconColors[e.type as keyof typeof iconColors] || iconColors.core}`}>
+                              <div className={cn('p-2.5 rounded-lg shrink-0 mt-0.5', iconColors[event.type])}>
                                 <Icon size={20} />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className={cn("text-[10px] uppercase tracking-[0.2em] text-white/50 block font-display mb-1", getTypographyClass(e.label, true))}>{e.label}</span>
-                                <span className={cn("text-base text-white/90 leading-tight block", getTypographyClass(e.title, true))}>{e.title}</span>
-                                {e.description && (
-                                  <p className={cn("text-xs text-white/60 leading-relaxed mt-2", getTypographyClass(e.description, false))}>{e.description}</p>
+                                <span className={cn('text-[10px] uppercase tracking-[0.2em] text-white/50 block font-display mb-1', getTypographyClass(event.label, true))}>{event.label}</span>
+                                <span className={cn('text-base text-white/90 leading-tight block', getTypographyClass(event.title, true))}>{event.title}</span>
+                                {event.description && (
+                                  <p className={cn('text-xs text-white/60 leading-relaxed mt-2', getTypographyClass(event.description, false))}>{event.description}</p>
                                 )}
                               </div>
                             </div>

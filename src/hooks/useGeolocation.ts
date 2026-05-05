@@ -1,60 +1,60 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { getLocationFromIP } from '../services/geocoding';
+import { useLocationStore } from '../store/useLocationStore';
+import { DEFAULT_LOCATION } from '../lib/defaults';
 
-export interface GeolocationResult {
-  lat: number;
-  lng: number;
-  city: string;
-  country: string;
-  error: string | null;
-}
-
-export function useGeolocation() {
-  const [location, setLocation] = useState<GeolocationResult>({
-    lat: Number(import.meta.env.VITE_DEFAULT_LAT) || 12.9716,
-    lng: Number(import.meta.env.VITE_DEFAULT_LNG) || 77.5946,
-    city: 'Bengaluru',
-    country: 'India',
-    error: null,
-  });
+/**
+ * Initializes the global location store on mount. Strategy:
+ * 1. Try the browser's Geolocation API → status 'gps'.
+ * 2. If denied/unsupported, fall back to IP-based lookup → status 'ip'.
+ * 3. If everything fails, store stays at the default location.
+ */
+export function useGeolocationInit() {
+  const setLocation = useLocationStore(s => s.setLocation);
+  const setError = useLocationStore(s => s.setError);
+  const status = useLocationStore(s => s.status);
 
   useEffect(() => {
-    if (!navigator.geolocation) {
-      getLocationFromIP().then(ipLoc => {
-        setLocation(prev => ({
-          ...prev,
-          lat: ipLoc.lat,
-          lng: ipLoc.lng,
-          city: ipLoc.city || prev.city,
-          country: ipLoc.country || prev.country,
-        }));
-      });
+    if (status !== 'default') return;
+
+    const fallbackToIP = async (reason?: string) => {
+      try {
+        const ip = await getLocationFromIP();
+        if (!Number.isFinite(ip.lat) || ip.lat === 0) throw new Error('IP geocoding returned no coords');
+        setLocation({
+          coords: { lat: ip.lat, lon: ip.lng, tzone: DEFAULT_LOCATION.tzone },
+          city: ip.city || undefined,
+          country: ip.country || undefined,
+          status: 'ip',
+        });
+        if (reason) setError(reason);
+      } catch {
+        setError('Unable to detect location, using default.');
+      }
+    };
+
+    if (!('geolocation' in navigator)) {
+      fallbackToIP('Geolocation unsupported, using IP location.');
       return;
     }
 
+    useLocationStore.setState({ status: 'detecting' });
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLocation(prev => ({
-          ...prev,
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        }));
-      },
-      () => {
-        getLocationFromIP().then(ipLoc => {
-          setLocation(prev => ({
-            ...prev,
-            lat: ipLoc.lat,
-            lng: ipLoc.lng,
-            city: ipLoc.city || prev.city,
-            country: ipLoc.country || prev.country,
-            error: 'Geolocation denied, using IP-based location',
-          }));
+        setLocation({
+          coords: { lat: pos.coords.latitude, lon: pos.coords.longitude, tzone: DEFAULT_LOCATION.tzone },
+          status: 'gps',
         });
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      () => fallbackToIP('Geolocation denied, using IP location.'),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 },
     );
-  }, []);
+  }, [status, setLocation, setError]);
+}
 
-  return location;
+/**
+ * Read-only consumer hook for components that just want the current location.
+ */
+export function useGeolocation() {
+  return useLocationStore();
 }

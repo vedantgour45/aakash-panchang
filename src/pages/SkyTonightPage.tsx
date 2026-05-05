@@ -1,97 +1,181 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, Star, Eye, Sunrise, Sunset } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { GlassPanel } from '../components/ui/GlassPanel';
-import { useGeolocation } from '../hooks/useGeolocation';
+import { Star, Eye, EyeOff, Sunrise, Sunset, ArrowLeft } from 'lucide-react';
+import { PageShell } from '../components/ui/PageShell';
+import { QueryBoundary } from '../components/ui/QueryBoundary';
+import { Skeleton } from '../components/ui/Skeleton';
+import { useSkyTonight } from '../hooks/useSkyTonight';
+import { useLocationStore } from '../store/useLocationStore';
+import { useAPOD } from '../hooks/useNasa';
+import type { PlanetVisibility } from '../services/skyTonight';
 
-const PLANET_VISIBILITY = [
-  { name: 'Mercury', visible: true, riseTime: '5:30 AM', setTime: '6:45 PM', magnitude: 0.2, constellation: 'Pisces' },
-  { name: 'Venus', visible: true, riseTime: '4:15 AM', setTime: '3:30 PM', magnitude: -4.2, constellation: 'Aquarius' },
-  { name: 'Mars', visible: true, riseTime: '8:00 PM', setTime: '6:00 AM', magnitude: 1.1, constellation: 'Gemini' },
-  { name: 'Jupiter', visible: true, riseTime: '6:30 PM', setTime: '5:00 AM', magnitude: -2.5, constellation: 'Taurus' },
-  { name: 'Saturn', visible: false, riseTime: '7:00 AM', setTime: '5:30 PM', magnitude: 0.8, constellation: 'Aquarius' },
-];
+const PlanetCard = ({ p }: { p: PlanetVisibility }) => (
+  <motion.article
+    initial={{ opacity: 0, x: -12 }}
+    animate={{ opacity: 1, x: 0 }}
+    className="flex items-center justify-between p-3 rounded-md border"
+    style={{
+      backgroundColor: p.isVisible ? 'color-mix(in srgb, var(--accent-gold) 8%, transparent)' : 'var(--bg-subtle)',
+      borderColor: p.isVisible ? 'color-mix(in srgb, var(--accent-gold) 30%, transparent)' : 'var(--border-default)',
+      opacity: p.isVisible ? 1 : 0.6,
+    }}
+  >
+    <div className="flex items-center gap-3">
+      <span className="text-2xl w-7 text-center" style={{ color: 'var(--accent-gold)' }}>{p.symbol}</span>
+      <div>
+        <div className="flex items-center gap-2">
+          <span className="font-display text-sm tracking-tight text-[var(--text-primary)]">{p.name}</span>
+          {p.isRetrograde && (
+            <span
+              className="text-[10px] px-1.5 rounded font-bold"
+              style={{
+                color: 'var(--status-bad)',
+                backgroundColor: 'color-mix(in srgb, var(--status-bad) 12%, transparent)',
+              }}
+            >
+              R
+            </span>
+          )}
+        </div>
+        <span className="block text-xs text-[var(--text-secondary)] font-data">{p.constellation}</span>
+      </div>
+    </div>
+    <div className="text-right">
+      <div className="flex items-center gap-1 justify-end">
+        {p.isVisible ? (
+          <>
+            <Eye size={12} style={{ color: 'var(--status-good)' }} />
+            <span className="text-xs font-data" style={{ color: 'var(--status-good)' }}>Alt {p.altitudeDeg}°</span>
+          </>
+        ) : (
+          <>
+            <EyeOff size={12} style={{ color: 'var(--text-tertiary)' }} />
+            <span className="text-xs font-data text-[var(--text-tertiary)]">Below horizon</span>
+          </>
+        )}
+      </div>
+      <span className="block text-[11px] text-[var(--text-secondary)] font-data mt-0.5">mag {p.magnitude.toFixed(1)} · {p.notes}</span>
+    </div>
+  </motion.article>
+);
+
+const SectionCard = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <section
+    className={`rounded-lg border p-5 ${className}`}
+    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-default)', boxShadow: 'var(--shadow-card)' }}
+  >
+    {children}
+  </section>
+);
 
 export const SkyTonightPage = () => {
   const navigate = useNavigate();
-  const location = useGeolocation();
-  
+  const city = useLocationStore(s => s.city);
+  const country = useLocationStore(s => s.country);
+  const sky = useSkyTonight();
+  const apod = useAPOD();
+
   return (
-    <div className="relative w-full h-full min-h-screen overflow-x-hidden flex flex-col pt-24 pb-16">
-      <div className="max-w-5xl mx-auto w-full px-6">
+    <PageShell
+      title="Sky Tonight"
+      subtitle={[city, country].filter(Boolean).join(', ') || 'Your location'}
+      maxWidth="6xl"
+      rightSlot={
         <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-gold/60 hover:text-gold transition-colors mb-8 font-display tracking-widest text-base uppercase"
+          onClick={() => navigate('/')}
+          className="flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--accent-gold)] transition-colors text-xs font-display tracking-widest uppercase"
         >
-          <ArrowLeft size={16} />
-          <span>Back to Cosmos</span>
+          <ArrowLeft size={14} />
+          Back to Cosmos
         </button>
-        
-        <div className="flex flex-col items-center mb-12 text-center">
-          <h1 className="font-display text-3xl md:text-4xl text-gold mb-1 tracking-[0.2em] uppercase">Sky Tonight</h1>
-          <p className="font-data text-secondary tracking-[0.4em] uppercase text-base opacity-60">
-            {location.city ? `${location.city}, ${location.country}` : 'Your Location'}
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <GlassPanel className="p-6">
-            <h2 className="font-display text-lg text-gold tracking-widest uppercase mb-4 flex items-center gap-2">
-              <Eye size={18} />
-              Visible Planets
-            </h2>
-            <div className="space-y-3">
-              {PLANET_VISIBILITY.map((planet) => (
-                <motion.div
-                  key={planet.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className={`flex items-center justify-between p-3 rounded-lg border ${
-                    planet.visible ? 'border-gold/20 bg-gold/5' : 'border-white/10 bg-white/5 opacity-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-3 h-3 rounded-full ${planet.visible ? 'bg-gold animate-pulse' : 'bg-secondary'}`} />
-                    <div>
-                      <span className="font-display text-base tracking-wider text-primary">{planet.name}</span>
-                      <span className="block text-base text-secondary font-data">{planet.constellation}</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs font-data text-gold">mag {planet.magnitude}</span>
-                    <span className="block text-base text-secondary font-data">{planet.visible ? 'Visible' : 'Below horizon'}</span>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </GlassPanel>
-          
-          <GlassPanel className="p-6">
-            <h2 className="font-display text-lg text-gold tracking-widest uppercase mb-4 flex items-center gap-2">
-              <Star size={18} />
-              Rise & Set Times
-            </h2>
-            <div className="space-y-4">
-              {PLANET_VISIBILITY.map((planet) => (
-                <div key={planet.name} className="flex items-center justify-between">
-                  <span className="font-data text-base text-primary tracking-wider">{planet.name}</span>
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1.5">
-                      <Sunrise size={12} className="text-solar" />
-                      <span className="text-sm font-data text-secondary">{planet.riseTime}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Sunset size={12} className="text-saffron" />
-                      <span className="text-sm font-data text-secondary">{planet.setTime}</span>
-                    </div>
-                  </div>
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 space-y-5">
+          <QueryBoundary
+            isLoading={sky.isLoading}
+            isError={sky.isError}
+            data={sky.data}
+            loadingFallback={
+              <SectionCard>
+                <div className="flex flex-col gap-3">
+                  {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} variant="block" className="h-14" />)}
                 </div>
-              ))}
-            </div>
-          </GlassPanel>
+              </SectionCard>
+            }
+            errorTitle="Could not compute visibility"
+            errorMessage="Panchang data did not load."
+            onRetry={() => window.location.reload()}
+          >
+            {(planets) => (
+              <>
+                <SectionCard>
+                  <h2 className="font-display text-base text-[var(--text-primary)] tracking-tight mb-3 flex items-center gap-2">
+                    <Eye size={16} className="text-[var(--accent-gold)]" />
+                    Visible right now
+                  </h2>
+                  <div className="space-y-2">
+                    {planets.filter((p) => p.isVisible).length === 0 ? (
+                      <p className="text-sm text-[var(--text-secondary)] py-4 text-center">No major planets are above the horizon.</p>
+                    ) : (
+                      planets.filter((p) => p.isVisible).map((p) => <PlanetCard key={p.name} p={p} />)
+                    )}
+                  </div>
+                </SectionCard>
+
+                <SectionCard>
+                  <h2 className="font-display text-base text-[var(--text-primary)] tracking-tight mb-3 flex items-center gap-2">
+                    <Star size={16} className="text-[var(--accent-gold)]" />
+                    Rise & Set
+                  </h2>
+                  <div className="space-y-2">
+                    {planets.map((p) => (
+                      <div key={p.name} className="flex items-center justify-between p-2.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+                        <div className="flex items-center gap-2">
+                          <span className="w-6 text-center" style={{ color: 'var(--accent-gold)' }}>{p.symbol}</span>
+                          <span className="font-data text-sm text-[var(--text-primary)]">{p.name}</span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-1.5">
+                            <Sunrise size={12} style={{ color: 'var(--accent-warm)' }} />
+                            <span className="text-xs font-data text-[var(--text-secondary)]">{p.riseTime}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Sunset size={12} style={{ color: 'var(--accent-warm-soft)' }} />
+                            <span className="text-xs font-data text-[var(--text-secondary)]">{p.setTime}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </SectionCard>
+              </>
+            )}
+          </QueryBoundary>
+        </div>
+
+        <div className="space-y-5">
+          <SectionCard className="overflow-hidden">
+            <h3 className="font-display text-sm text-[var(--text-primary)] tracking-tight mb-2">NASA Picture of the Day</h3>
+            {apod.isLoading ? (
+              <Skeleton variant="card" className="w-full h-44" />
+            ) : apod.isError || !apod.data?.url ? (
+              <p className="text-xs text-[var(--text-secondary)] py-3">Unable to load APOD.</p>
+            ) : (
+              <>
+                {apod.data.media_type === 'image' ? (
+                  <img src={apod.data.url} alt={apod.data.title} className="w-full h-44 object-cover rounded-md mb-3 border border-[var(--border-hairline)]" />
+                ) : (
+                  <iframe src={apod.data.url} title={apod.data.title} className="w-full h-44 rounded-md mb-3 border border-[var(--border-hairline)]" />
+                )}
+                <h4 className="font-display text-sm text-[var(--text-primary)] mb-1 tracking-tight">{apod.data.title}</h4>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-5">{apod.data.explanation}</p>
+              </>
+            )}
+          </SectionCard>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 };
 
