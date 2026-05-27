@@ -58,7 +58,6 @@ export const Sun = () => {
 
   const triggerFlyTo = useSolarSystemStore(s => s.triggerFlyTo);
   const selectedPlanet = useSolarSystemStore(s => s.selectedPlanet);
-  const visibleInScene = selectedPlanet === null || selectedPlanet === 'sun';
 
   const glowTexture = useMemo(() => createGlowTexture(), []);
   const coronaTexture = useMemo(() => createCoronaTexture(), []);
@@ -87,7 +86,7 @@ export const Sun = () => {
   });
 
   return (
-    <group visible={visibleInScene}>
+    <group>
       {/* Core plasma sphere with custom shader */}
       <mesh
         name="sun"
@@ -109,26 +108,28 @@ export const Sun = () => {
         {/* Secondary warm fill light */}
         <pointLight intensity={1.5} decay={0.5} color="#FFD080" distance={0} position={[5, 3, 2]} />
 
-        {/* Sun label */}
-        <Html position={[0, -13, 0]} center distanceFactor={40}>
-          <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
-            <span className="font-dev-heading text-xl tracking-wide opacity-90 text-solar"
-              style={{ textShadow: '0 0 10px rgba(255, 136, 0, 0.8)' }}>
-              सूर्य
-            </span>
-            <div
-              className="px-5 py-2 rounded-full text-[14px] whitespace-nowrap backdrop-blur-lg shadow-2xl border-2 transition-all duration-300 font-display tracking-widest"
-              style={{
-                backgroundColor: isHovered ? 'rgba(255, 136, 0, 0.25)' : 'rgba(255, 136, 0, 0.15)',
-                borderColor: isHovered ? 'rgba(255, 136, 0, 0.8)' : 'rgba(255, 136, 0, 0.4)',
-                color: isHovered ? 'white' : '#ff8800',
-                boxShadow: isHovered ? '0 0 30px rgba(255, 136, 0, 0.5)' : '0 0 15px rgba(255, 136, 0, 0.2)',
-              }}
-            >
-              The Sun
+        {/* Sun label — hidden when any planet detail card is open */}
+        {selectedPlanet === null && (
+          <Html position={[0, -13, 0]} center distanceFactor={40}>
+            <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
+              <span className="font-dev-heading text-xl tracking-wide opacity-90 text-solar"
+                style={{ textShadow: '0 0 10px rgba(255, 136, 0, 0.8)' }}>
+                सूर्य
+              </span>
+              <div
+                className="px-5 py-2 rounded-full text-[14px] whitespace-nowrap backdrop-blur-lg shadow-2xl border-2 transition-all duration-300 font-display tracking-widest"
+                style={{
+                  backgroundColor: isHovered ? 'rgba(255, 136, 0, 0.25)' : 'rgba(255, 136, 0, 0.15)',
+                  borderColor: isHovered ? 'rgba(255, 136, 0, 0.8)' : 'rgba(255, 136, 0, 0.4)',
+                  color: isHovered ? 'white' : '#ff8800',
+                  boxShadow: isHovered ? '0 0 30px rgba(255, 136, 0, 0.5)' : '0 0 15px rgba(255, 136, 0, 0.2)',
+                }}
+              >
+                The Sun
+              </div>
             </div>
-          </div>
-        </Html>
+          </Html>
+        )}
       </mesh>
 
       {/* Inner corona — tight glow around sun */}

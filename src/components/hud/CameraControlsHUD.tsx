@@ -106,18 +106,19 @@ export const CameraControlsHUD = () => {
   }, [controls, setSelectedPlanet]);
 
   const btnBase =
-    'flex items-center justify-center w-7 h-7 rounded-lg border border-white/10 bg-black/40 backdrop-blur-xl text-secondary hover:text-gold hover:border-gold/40 hover:bg-gold/10 transition-all duration-200 cursor-pointer select-none';
+    'flex items-center justify-center w-7 h-7 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] backdrop-blur-xl text-[var(--text-secondary)] hover:text-[var(--accent-gold)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-card-hover)] transition-all duration-200 cursor-pointer select-none';
 
   return (
     <div data-cam-ctrl className="relative pointer-events-auto">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={clsx(
-          'px-4 py-1.5 rounded-full border border-gold/20 bg-panel-bg/50 backdrop-blur-xl font-display text-xs tracking-widest uppercase transition-all duration-300',
+          'flex items-center h-9 px-4 rounded-full border font-display text-xs tracking-widest uppercase transition-all duration-300',
           isOpen
-            ? 'bg-gold/20 border-gold/50 text-gold'
-            : 'text-secondary hover:text-primary hover:bg-white/5'
+            ? 'bg-[var(--accent-gold)] text-[var(--text-on-accent)] border-[var(--accent-gold)]'
+            : 'bg-[var(--surface-1)] text-[var(--text-secondary)] border-[var(--border-default)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
         )}
+        style={{ boxShadow: 'var(--shadow-sm)' }}
       >
         <span>NAVIGATE</span>
         {isOpen ? <ChevronUp size={12} className="ml-1.5 inline" /> : <ChevronDown size={12} className="ml-1.5 inline" />}
@@ -130,10 +131,10 @@ export const CameraControlsHUD = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full right-0 mt-2 z-50 flex flex-col items-center gap-2 p-2.5 rounded-2xl border border-white/10 bg-black/50 backdrop-blur-xl"
-            style={{ filter: 'drop-shadow(0 4px 24px rgba(0,0,0,0.6))' }}
+            className="absolute top-full right-0 mt-2 z-50 flex flex-col items-center gap-2 p-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-translucent)] backdrop-blur-xl"
+            style={{ boxShadow: 'var(--shadow-lg)' }}
           >
-            <div className="flex items-center gap-1.5 pb-2 border-b border-white/10">
+            <div className="flex items-center gap-1.5 pb-2 border-b border-[var(--border-default)]">
               <button className={btnBase} onClick={() => zoom(1.25)} title="Zoom Out">
                 <IconZoomOut />
               </button>
@@ -159,9 +160,9 @@ export const CameraControlsHUD = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/10">
+            <div className="pt-2 border-t border-[var(--border-default)]">
               <button
-                className={`${btnBase} hover:text-saffron hover:border-saffron/40 hover:bg-saffron/10`}
+                className={`${btnBase} hover:text-[var(--status-bad)] hover:border-[color-mix(in_srgb,var(--status-bad)_40%,transparent)] hover:bg-[color-mix(in_srgb,var(--status-bad)_10%,transparent)]`}
                 onClick={reset}
                 title="Reset View"
               >

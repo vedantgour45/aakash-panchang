@@ -21,6 +21,7 @@ export const Moon = () => {
 
   const triggerFlyTo     = useSolarSystemStore(s => s.triggerFlyTo);
   const setHoveredPlanet = useSolarSystemStore(s => s.setHoveredPlanet);
+  const selectedPlanet   = useSolarSystemStore(s => s.selectedPlanet);
 
   // Random start angle so the Moon isn't always at the same spot on load
   const [initAngle]  = useState(() => Math.random() * Math.PI * 2);
@@ -92,34 +93,36 @@ export const Moon = () => {
           metalness={0.02}
         />
 
-        {/* Label */}
-        <Html
-          position={[0, -MOON_SIZE - 1.6, 0]}
-          center
-          distanceFactor={32}
-        >
-          <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
-            <span
-              className="font-dev-heading text-lg tracking-wide opacity-90"
-              style={{ color: GLOW_COLOR, textShadow: `0 0 5px ${GLOW_COLOR}99` }}
-            >
-              चंद्रमा
-            </span>
-            <div
-              className="px-3 py-1 rounded-full text-base whitespace-nowrap backdrop-blur-lg shadow-xl border transition-all duration-300 font-display tracking-widest"
-              style={{
-                backgroundColor: `${GLOW_COLOR}${isHovered ? '22' : '10'}`,
-                borderColor:     `${GLOW_COLOR}${isHovered ? '88' : '38'}`,
-                color:            isHovered ? '#ffffff' : GLOW_COLOR,
-                boxShadow:        isHovered
-                  ? `0 0 16px ${GLOW_COLOR}aa`
-                  : `0 0 8px ${GLOW_COLOR}33`,
-              }}
-            >
-              Moon
+        {/* Label — hidden when any planet detail card is open */}
+        {selectedPlanet === null && (
+          <Html
+            position={[0, -MOON_SIZE - 1.6, 0]}
+            center
+            distanceFactor={32}
+          >
+            <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
+              <span
+                className="font-dev-heading text-lg tracking-wide opacity-90"
+                style={{ color: GLOW_COLOR, textShadow: `0 0 5px ${GLOW_COLOR}99` }}
+              >
+                चंद्रमा
+              </span>
+              <div
+                className="px-3 py-1 rounded-full text-base whitespace-nowrap backdrop-blur-lg shadow-xl border transition-all duration-300 font-display tracking-widest"
+                style={{
+                  backgroundColor: `${GLOW_COLOR}${isHovered ? '22' : '10'}`,
+                  borderColor:     `${GLOW_COLOR}${isHovered ? '88' : '38'}`,
+                  color:            isHovered ? '#ffffff' : GLOW_COLOR,
+                  boxShadow:        isHovered
+                    ? `0 0 16px ${GLOW_COLOR}aa`
+                    : `0 0 8px ${GLOW_COLOR}33`,
+                }}
+              >
+                Moon
+              </div>
             </div>
-          </div>
-        </Html>
+          </Html>
+        )}
       </mesh>
     </group>
   );

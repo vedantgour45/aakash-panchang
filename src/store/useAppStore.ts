@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ViewMode = 'solar-system' | 'panchang' | 'calendar' | 'nakshatra' | 'festivals' | 'sky-tonight' | 'visualizer';
+export type ViewMode = 'solar-system' | 'panchang' | 'calendar' | 'nakshatra' | 'festivals' | 'sky-today' | 'visualizer';
 
 interface AppState {
   viewMode: ViewMode;

@@ -1,13 +1,25 @@
 import { useEffect } from 'react';
-import { getLocationFromIP } from '../services/geocoding';
+import { getLocationFromIP, getCityFromCoords } from '../services/geocoding';
 import { useLocationStore } from '../store/useLocationStore';
-import { DEFAULT_LOCATION } from '../lib/defaults';
+
+/** The visitor's own IANA timezone (correct for GPS/IP-detected positions). */
+const browserTz = (): string => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+};
 
 /**
  * Initializes the global location store on mount. Strategy:
- * 1. Try the browser's Geolocation API → status 'gps'.
+ * 1. Try the browser's Geolocation API → status 'gps' (then reverse-geocode the
+ *    city name and adopt the visitor's real timezone).
  * 2. If denied/unsupported, fall back to IP-based lookup → status 'ip'.
- * 3. If everything fails, store stays at the default location.
+ * 3. If everything fails, an error is surfaced and the store keeps its defaults.
+ *
+ * Runs only when status === 'default'. A persisted manual choice hydrates the
+ * store as 'manual', so this never overrides a user-selected location.
  */
 export function useGeolocationInit() {
   const setLocation = useLocationStore(s => s.setLocation);
@@ -22,7 +34,7 @@ export function useGeolocationInit() {
         const ip = await getLocationFromIP();
         if (!Number.isFinite(ip.lat) || ip.lat === 0) throw new Error('IP geocoding returned no coords');
         setLocation({
-          coords: { lat: ip.lat, lon: ip.lng, tzone: DEFAULT_LOCATION.tzone },
+          coords: { lat: ip.lat, lon: ip.lng, tzone: browserTz() },
           city: ip.city || undefined,
           country: ip.country || undefined,
           status: 'ip',
@@ -40,13 +52,34 @@ export function useGeolocationInit() {
 
     useLocationStore.setState({ status: 'detecting' });
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
+        const { latitude: lat, longitude: lon } = pos.coords;
+        // Set coords immediately so panchang can compute; enrich with a city
+        // name from reverse geocoding once it resolves.
         setLocation({
-          coords: { lat: pos.coords.latitude, lon: pos.coords.longitude, tzone: DEFAULT_LOCATION.tzone },
+          coords: { lat, lon, tzone: browserTz() },
           status: 'gps',
         });
+        try {
+          const { city, country } = await getCityFromCoords(lat, lon);
+          setLocation({
+            coords: { lat, lon, tzone: browserTz() },
+            // Always overwrite so the label reflects the detected position even
+            // if reverse-geocoding came back empty (never leave it on a default).
+            city: city || 'Current location',
+            country: country || '',
+            status: 'gps',
+          });
+        } catch {
+          setLocation({
+            coords: { lat, lon, tzone: browserTz() },
+            city: 'Current location',
+            country: '',
+            status: 'gps',
+          });
+        }
       },
-      () => fallbackToIP('Geolocation denied, using IP location.'),
+      () => fallbackToIP('Location access denied — using approximate IP location.'),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 },
     );
   }, [status, setLocation, setError]);

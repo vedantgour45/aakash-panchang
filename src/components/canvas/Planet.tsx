@@ -25,9 +25,6 @@ export const Planet = ({ data }: PlanetProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const isSelected = selectedPlanet === data.name;
   const isAnotherSelected = selectedPlanet !== null && !isSelected;
-  // Earth and Moon are paired — when either is selected, both stay visible
-  const isEarthMoonPair = (data.name === 'earth' && selectedPlanet === 'moon');
-  const visibleInScene = !isAnotherSelected || isEarthMoonPair;
 
   const [initialRotation] = useState(() => Math.random() * Math.PI * 2);
 
@@ -37,7 +34,7 @@ export const Planet = ({ data }: PlanetProps) => {
   const dimmedColorObj = useMemo(() => {
     const hsl = { h: 0, s: 0, l: 0 };
     new THREE.Color(data.color).getHSL(hsl);
-    return new THREE.Color().setHSL(hsl.h, hsl.s * 0.3, hsl.l * 0.2);
+    return new THREE.Color().setHSL(hsl.h, hsl.s * 0.5, hsl.l * 0.35);
   }, [data.color]);
 
   const scaleVec = useMemo(() => new THREE.Vector3(), []);
@@ -75,13 +72,13 @@ export const Planet = ({ data }: PlanetProps) => {
     if (meshRef.current) {
       const mat = meshRef.current.material as THREE.MeshStandardMaterial;
       
-      const targetScale = isSelected ? 1.4 : (isAnotherSelected ? 0.8 : 1.0);
+      const targetScale = isSelected ? 1.4 : (isAnotherSelected ? 0.85 : 1.0);
       scaleVec.setScalar(targetScale);
       meshRef.current.scale.lerp(scaleVec, 0.08);
 
       if (isAnotherSelected) {
-        mat.emissiveIntensity = THREE.MathUtils.lerp(mat.emissiveIntensity, 0.0, 0.08);
-        mat.color.lerp(dimmedColorObj, 0.08);
+        mat.emissiveIntensity = THREE.MathUtils.lerp(mat.emissiveIntensity, 0.02, 0.08);
+        mat.color.lerp(dimmedColorObj, 0.06);
       } else {
         if (isHovered && !isSelected) {
           mat.emissive.lerp(glowColorObj, 0.08);
@@ -101,13 +98,13 @@ export const Planet = ({ data }: PlanetProps) => {
   });
 
   return (
-    <group ref={orbitGroupRef} name={`${data.name}-orbit-group`} visible={visibleInScene}>
+    <group ref={orbitGroupRef} name={`${data.name}-orbit-group`}>
       {/* Orbital ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={1}>
         <ringGeometry args={[data.distance - 0.15, data.distance + 0.15, 180]} />
         <meshBasicMaterial
           color={data.orbitColor}
-          opacity={isAnotherSelected ? 0.04 : (isHovered || isSelected ? 0.55 : 0.28)}
+          opacity={isAnotherSelected ? 0.06 : (isHovered || isSelected ? 0.55 : 0.28)}
           transparent
           depthWrite={false}
           side={THREE.DoubleSide}
@@ -149,26 +146,28 @@ export const Planet = ({ data }: PlanetProps) => {
           metalness={data.type === 'rocky' ? 0.05 : 0.15}
         />
 
-        {/* Planet label */}
-        <Html position={[0, -data.size - 2.2, 0]} center distanceFactor={40}>
-          <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
-            <span className="font-dev-heading text-xl tracking-wide opacity-90"
-              style={{ color: data.glowColor, textShadow: `0 0 5px ${data.glowColor}99` }}>
-              {data.displayNameHindi}
-            </span>
-            <div
-              className="px-4 py-1.5 rounded-full text-[14px] whitespace-nowrap backdrop-blur-lg shadow-xl border-2 transition-all duration-300 font-display tracking-widest"
-              style={{
-                backgroundColor: `${data.glowColor}${isHovered ? '22' : '12'}`,
-                borderColor: `${data.glowColor}${isHovered ? '88' : '44'}`,
-                color: isHovered ? 'white' : data.glowColor,
-                boxShadow: isHovered ? `0 0 20px ${data.glowColor}aa` : `0 0 10px ${data.glowColor}44`,
-              }}
-            >
-              {data.displayName}
+        {/* Planet label — hidden when any planet detail card is open */}
+        {!isAnotherSelected && (
+          <Html position={[0, -data.size - 2.2, 0]} center distanceFactor={40}>
+            <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
+              <span className="font-dev-heading text-xl tracking-wide opacity-90"
+                style={{ color: data.glowColor, textShadow: `0 0 5px ${data.glowColor}99` }}>
+                {data.displayNameHindi}
+              </span>
+              <div
+                className="px-4 py-1.5 rounded-full text-[14px] whitespace-nowrap backdrop-blur-lg shadow-xl border-2 transition-all duration-300 font-display tracking-widest"
+                style={{
+                  backgroundColor: `${data.glowColor}${isHovered ? '22' : '12'}`,
+                  borderColor: `${data.glowColor}${isHovered ? '88' : '44'}`,
+                  color: isHovered ? 'white' : data.glowColor,
+                  boxShadow: isHovered ? `0 0 20px ${data.glowColor}aa` : `0 0 10px ${data.glowColor}44`,
+                }}
+              >
+                {data.displayName}
+              </div>
             </div>
-          </div>
-        </Html>
+          </Html>
+        )}
       </mesh>
 
       {/* Saturn textured rings */}

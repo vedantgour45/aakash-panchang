@@ -28,17 +28,29 @@ interface SpaceDustProps {
 
 export const SpaceDust = ({ count = 800 }: SpaceDustProps) => {
   const dustRef = useRef<THREE.Points>(null);
-  const dustData = useMemo(() => generateSpaceDust(count), [count]);
+  // Halve count on low-end devices to keep frame budget in check.
+  const effectiveCount = useMemo(() => {
+    if (typeof navigator === 'undefined') return count;
+    const cores = (navigator as Navigator & { hardwareConcurrency?: number }).hardwareConcurrency ?? 8;
+    return cores <= 4 ? Math.floor(count / 2) : count;
+  }, [count]);
+  const dustData = useMemo(() => generateSpaceDust(effectiveCount), [effectiveCount]);
+
+  // Throttle the per-frame mutation to every other frame — the visual drift
+  // is too slow to perceive at 60Hz cadence and this halves array writes.
+  const frameToggle = useRef(false);
 
   useFrame(({ clock }) => {
     if (!dustRef.current) return;
+    frameToggle.current = !frameToggle.current;
+    if (!frameToggle.current) return;
     const t = clock.elapsedTime;
 
     const positions = dustRef.current.geometry.attributes.position.array as Float32Array;
     for (let i = 0; i < dustData.count; i++) {
       const idx = i * 3;
       positions[idx + 1] += Math.sin(t * 0.3 + i * 0.5) * 0.003;
-      positions[idx] += Math.cos(t * 0.1 + i * 0.2) * 0.001;
+      positions[idx]     += Math.cos(t * 0.1 + i * 0.2) * 0.001;
     }
     dustRef.current.geometry.attributes.position.needsUpdate = true;
   });

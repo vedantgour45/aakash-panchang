@@ -1,8 +1,14 @@
 import axios from 'axios';
 import type { SolarFlare, GeoMagneticStorm, APOD, NearEarthObject } from '../types/api';
 
-const NASA_API_KEY = import.meta.env.VITE_NASA_API_KEY;
+const NASA_API_KEY = (import.meta.env.VITE_NASA_API_KEY as string | undefined)?.trim() || 'DEMO_KEY';
 const BASE_URL = 'https://api.nasa.gov';
+
+if (NASA_API_KEY === 'DEMO_KEY' && typeof window !== 'undefined') {
+  console.info(
+    '[NASA] Using DEMO_KEY (30 req/hr limit). Get a free key at https://api.nasa.gov and set VITE_NASA_API_KEY in .env.local',
+  );
+}
 
 const nasaAxios = axios.create({
   baseURL: BASE_URL,
@@ -69,12 +75,30 @@ export async function getGeomagneticStorms(): Promise<GeoMagneticStorm[]> {
 // NASA APOD — Astronomy Picture of the Day
 export async function getAPOD(): Promise<APOD> {
   try {
-    const response = await nasaAxios.get('/planetary/apod');
-    return response.data;
-  } catch {
+    const response = await nasaAxios.get('/planetary/apod', {
+      params: { thumbs: true },
+    });
+    const d = response.data ?? {};
     return {
-      title: 'Cosmic View',
-      explanation: 'Unable to load Astronomy Picture of the Day.',
+      title: String(d.title ?? 'Cosmic View'),
+      explanation: String(d.explanation ?? ''),
+      // APOD returns image URL in `url` for images and YouTube/Vimeo embed in `url`
+      // for videos. `hdurl` is the high-res image (image-only). `thumbnail_url`
+      // is the still preview for videos when `thumbs=true`.
+      url: String(d.hdurl ?? d.url ?? d.thumbnail_url ?? ''),
+      date: String(d.date ?? new Date().toISOString().split('T')[0]),
+      media_type: (d.media_type === 'video' ? 'video' : 'image') as APOD['media_type'],
+    };
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      console.warn('[NASA APOD] fetch failed — check VITE_NASA_API_KEY or rate limits.', err);
+    }
+    return {
+      title: 'Astronomy Picture of the Day',
+      explanation:
+        NASA_API_KEY === 'DEMO_KEY'
+          ? 'NASA DEMO_KEY rate limit reached. Add a free personal key from https://api.nasa.gov to VITE_NASA_API_KEY in your .env file.'
+          : 'Unable to reach NASA right now. We will retry shortly.',
       url: '',
       date: new Date().toISOString().split('T')[0],
       media_type: 'image',

@@ -1,7 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useSolarSystemStore } from '../../store/useSolarSystemStore';
 
 function generateAsteroidData(count: number, radiusMin: number, radiusMax: number) {
   const positions: THREE.Matrix4[] = [];
@@ -91,49 +90,27 @@ const AsteroidSubset = ({
   );
 };
 
+// Detect roughly low-power devices so we can scale particle counts down.
+const isLowPower = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  const cores = (navigator as Navigator & { hardwareConcurrency?: number }).hardwareConcurrency ?? 4;
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+  return cores <= 4 || mem <= 4;
+};
+
 export const AsteroidBelt = () => {
-  const perType = 600;
-  const selectedPlanet = useSolarSystemStore((s) => s.selectedPlanet);
-  if (selectedPlanet !== null) return null;
+  // 1800 asteroids on capable hardware, 900 on low-power devices.
+  // (Previous 3600 across 6 subsets caused per-frame matrix work spikes.)
+  const perType = isLowPower() ? 150 : 300;
 
   return (
     <>
-      <AsteroidSubset
-        count={perType}
-        geometry={new THREE.DodecahedronGeometry(1, 0)}
-        radiusMin={46}
-        radiusMax={58}
-      />
-      <AsteroidSubset
-        count={perType}
-        geometry={new THREE.IcosahedronGeometry(1, 0)}
-        radiusMin={46}
-        radiusMax={58}
-      />
-      <AsteroidSubset
-        count={perType}
-        geometry={new THREE.OctahedronGeometry(1, 0)}
-        radiusMin={46}
-        radiusMax={58}
-      />
-      <AsteroidSubset
-        count={perType}
-        geometry={new THREE.TetrahedronGeometry(1, 0)}
-        radiusMin={46}
-        radiusMax={58}
-      />
-      <AsteroidSubset
-        count={perType}
-        geometry={new THREE.BoxGeometry(1, 1, 1)}
-        radiusMin={46}
-        radiusMax={58}
-      />
-      <AsteroidSubset
-        count={perType}
-        geometry={new THREE.DodecahedronGeometry(1, 1)}
-        radiusMin={46}
-        radiusMax={58}
-      />
+      <AsteroidSubset count={perType} geometry={new THREE.DodecahedronGeometry(1, 0)} radiusMin={46} radiusMax={58} />
+      <AsteroidSubset count={perType} geometry={new THREE.IcosahedronGeometry(1, 0)}  radiusMin={46} radiusMax={58} />
+      <AsteroidSubset count={perType} geometry={new THREE.OctahedronGeometry(1, 0)}    radiusMin={46} radiusMax={58} />
+      <AsteroidSubset count={perType} geometry={new THREE.TetrahedronGeometry(1, 0)}   radiusMin={46} radiusMax={58} />
+      <AsteroidSubset count={perType} geometry={new THREE.BoxGeometry(1, 1, 1)}        radiusMin={46} radiusMax={58} />
+      <AsteroidSubset count={perType} geometry={new THREE.DodecahedronGeometry(1, 1)} radiusMin={46} radiusMax={58} />
     </>
   );
 };

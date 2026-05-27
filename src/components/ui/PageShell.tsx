@@ -5,13 +5,13 @@ import { cn } from '../../lib/utils';
 interface PageShellProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   rightSlot?: ReactNode;
   className?: string;
   innerClassName?: string;
   maxWidth?: 'md' | 'lg' | 'xl' | '2xl' | '5xl' | '6xl' | '7xl' | 'full';
   children: ReactNode;
   scrollable?: boolean;
-  /** Hide the default title block (useful when the page has its own custom header). */
   hideHeader?: boolean;
 }
 
@@ -29,6 +29,7 @@ const MAX_WIDTH: Record<NonNullable<PageShellProps['maxWidth']>, string> = {
 export const PageShell = ({
   title,
   subtitle,
+  eyebrow,
   rightSlot,
   className,
   innerClassName,
@@ -44,7 +45,7 @@ export const PageShell = ({
         scrollable ? 'overflow-y-auto' : 'overflow-hidden',
         className,
       )}
-      style={{ position: 'relative', zIndex: 2 }}
+      style={{ position: 'relative', zIndex: 'var(--z-page)' }}
     >
       <div className={cn('mx-auto w-full', MAX_WIDTH[maxWidth])}>
         {!hideHeader && (
@@ -55,11 +56,12 @@ export const PageShell = ({
             className="flex flex-wrap items-end justify-between gap-4 mb-6 pb-4 border-b border-[var(--border-default)]"
           >
             <div className="min-w-0">
-              <h1 className="font-display text-2xl md:text-3xl text-[var(--text-primary)] tracking-tight leading-tight">
+              {eyebrow && <span className="eyebrow block mb-1.5">{eyebrow}</span>}
+              <h1 className="font-display text-3xl md:text-4xl text-[var(--text-primary)] tracking-tight leading-[1.1]">
                 {title}
               </h1>
               {subtitle && (
-                <p className="font-body text-[var(--text-secondary)] text-sm md:text-base mt-1">
+                <p className="font-body text-[var(--text-secondary)] text-sm mt-1.5 leading-relaxed">
                   {subtitle}
                 </p>
               )}

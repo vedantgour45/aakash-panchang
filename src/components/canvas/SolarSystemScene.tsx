@@ -14,6 +14,7 @@ import { InteractiveStars } from './InteractiveStars';
 import { useSolarSystemStore } from '../../store/useSolarSystemStore';
 import { SpaceDust } from './SpaceDust';
 import { CinematicLandingCamera } from './CinematicLandingCamera';
+import { ParallaxLayer } from './ParallaxLayer';
 
 const ControlsWrapper = ({ enabled }: { enabled: boolean }) => {
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -77,7 +78,7 @@ export const SolarSystemScene = () => {
           
           {/* Cinematic landing animation — plays once on mount */}
           <CinematicLandingCamera onComplete={() => setControlsEnabled(true)} />
-          
+
           <SceneCamera />
 
           {/* Deep space ambient — nearly zero, sun provides all real light */}
@@ -102,11 +103,15 @@ export const SolarSystemScene = () => {
           {/* Asteroid belt between Mars and Jupiter */}
           <AsteroidBelt />
 
-          {/* Floating space dust particles for depth */}
-          <SpaceDust count={800} />
+          {/* Background depth layers sway gently with the mouse (parallax).
+              Camera is untouched, so OrbitControls rotation/zoom are unaffected. */}
+          <ParallaxLayer strength={1}>
+            {/* Floating space dust particles for depth */}
+            <SpaceDust count={800} />
 
-          {/* Layered star field with mouse interaction */}
-          <InteractiveStars radius={300} depth={80} count={1000} factor={4} />
+            {/* Layered star field with mouse interaction */}
+            <InteractiveStars radius={300} depth={80} count={1000} factor={4} />
+          </ParallaxLayer>
 
           {/* Milky Way Background Image */}
           <Environment background files="/textures/stars-milky-way.jpg" />

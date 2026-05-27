@@ -31,9 +31,8 @@ export const NakshatraPage = () => {
   const focused = hoveredIndex !== null ? NAKSHATRAS[hoveredIndex] : (activeIndex >= 0 ? NAKSHATRAS[activeIndex] : null);
 
   return (
-    <PageShell title="Nakshatra Wheel" subtitle="The 27 lunar mansions" maxWidth="7xl" scrollable={false}>
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_22rem] gap-6 items-start">
-        {/* The wheel */}
+    <PageShell title="Nakshatra Wheel" eyebrow="Lunar mansions" subtitle="The 27 stations of the Moon" maxWidth="7xl" scrollable={false}>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_22rem] gap-8 items-start">
         <div className="flex justify-center">
           <div
             className="relative w-[320px] h-[320px] md:w-[520px] md:h-[520px] flex items-center justify-center transition-transform duration-700 hover:rotate-1"
@@ -105,14 +104,13 @@ export const NakshatraPage = () => {
           </div>
         </div>
 
-        {/* Detail card */}
         <motion.aside
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
           className="flex flex-col gap-4"
         >
           <section
-            className="p-5 rounded-lg border"
+            className="p-5 rounded-xl border"
             style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-default)', boxShadow: 'var(--shadow-card)' }}
           >
             {isLoading ? (
@@ -142,7 +140,7 @@ export const NakshatraPage = () => {
 
           {panchang && (
             <section
-              className="p-5 rounded-lg border"
+              className="p-5 rounded-xl border"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-default)', boxShadow: 'var(--shadow-card)' }}
             >
               <h3 className="font-display text-sm text-[var(--text-primary)] tracking-tight border-b border-[var(--border-default)] pb-2 mb-3">
@@ -164,7 +162,7 @@ export const NakshatraPage = () => {
 };
 
 const Row = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex flex-col p-2 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+  <div className="flex flex-col p-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
     <span className="text-[10px] text-[var(--text-tertiary)] uppercase tracking-wider">{label}</span>
     <span className="text-[var(--text-primary)] truncate">{value}</span>
   </div>

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PageShell } from '../components/ui/PageShell';
 import { Skeleton } from '../components/ui/Skeleton';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useMonthlyCalendar } from '../hooks/useAstrology';
 import { useIslamicHolidays } from '../hooks/useIslamic';
 import { resolveCivicHolidaysForMonth } from '../data/civicHolidays';
@@ -28,23 +28,8 @@ const CATEGORIES: { id: FestivalCategory | 'all'; label: string }[] = [
   { id: 'national',  label: 'National' },
 ];
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-const formatDaysUntil = (target: Date): string => {
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const t = new Date(target);
-  t.setHours(0, 0, 0, 0);
-  const diff = Math.round((t.getTime() - now.getTime()) / 86400000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
-  if (diff > 0)   return `In ${diff} day${diff === 1 ? '' : 's'}`;
-  if (diff === -1) return 'Yesterday';
-  return `${Math.abs(diff)} days ago`;
-};
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_LONG  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export const FestivalsPage = () => {
   const today = new Date();
@@ -112,12 +97,13 @@ export const FestivalsPage = () => {
   return (
     <PageShell
       title="Cosmic Timeline"
-      subtitle="Sacred observances by month"
+      eyebrow="Festivals"
+      subtitle="Sacred observances across traditions, month by month"
       maxWidth="7xl"
       rightSlot={
         <div
           className="flex items-center gap-2 px-2 py-1 rounded-full border"
-          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-default)', boxShadow: 'var(--shadow-sm)' }}
+          style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--border-default)', boxShadow: 'var(--shadow-sm)' }}
         >
           <button onClick={() => setYear((y) => y - 1)} className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--accent-gold)] transition" aria-label="Previous year">
             <ChevronLeft size={16} />
@@ -129,112 +115,146 @@ export const FestivalsPage = () => {
         </div>
       }
     >
-      <div className="flex flex-wrap gap-2 mb-5">
+      {/* Month rail — horizontal, replaces the cluttered sidebar */}
+      <section className="relative -mx-2 px-2 mb-5">
+        <span className="eyebrow flex items-center gap-1.5 mb-2"><Sparkles size={10} /> Browse the year</span>
+        <div className="flex gap-1.5 overflow-x-auto pb-2 -mb-2 snap-x snap-mandatory">
+          {MONTHS_SHORT.map((m, idx) => {
+            const isActive = selectedMonth === idx;
+            const isThisMonth = idx === today.getMonth() && year === today.getFullYear();
+            return (
+              <button
+                key={m}
+                onClick={() => setSelectedMonth(idx)}
+                className={cn(
+                  'snap-start shrink-0 px-4 py-2 rounded-lg border font-display text-sm transition-all duration-200 relative',
+                  isActive
+                    ? 'bg-[var(--accent-gold)] border-[var(--accent-gold)] text-[var(--text-on-accent)] shadow-[var(--shadow-md)]'
+                    : 'bg-[var(--surface-1)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
+                )}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                {m}
+                {isThisMonth && !isActive && (
+                  <span
+                    className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ backgroundColor: 'var(--accent-gold)' }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Category filter */}
+      <section className="flex flex-wrap items-center gap-2 mb-6">
         {CATEGORIES.map((cat) => (
           <button
             key={cat.id}
             onClick={() => setActiveCategory(cat.id)}
             className={cn(
-              'px-3 py-1 rounded-full border transition-all duration-200 font-display tracking-wider text-xs',
+              'px-3.5 py-1.5 rounded-full border transition-all duration-200 font-medium text-xs',
               activeCategory === cat.id
-                ? 'bg-[var(--accent-gold)] text-[var(--text-on-accent)] border-[var(--accent-gold)]'
-                : 'bg-[var(--bg-card)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
+                ? 'bg-[var(--text-primary)] text-[var(--text-on-accent)] border-[var(--text-primary)]'
+                : 'bg-[var(--surface-1)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
             )}
           >
             {cat.label}
           </button>
         ))}
-      </div>
+        <span className="ml-auto text-[10px] tracking-[0.2em] uppercase text-[var(--text-tertiary)] font-data">
+          {filtered.length} {filtered.length === 1 ? 'event' : 'events'}
+        </span>
+      </section>
 
-      <div className="flex gap-4">
-        <aside className="w-28 shrink-0 flex flex-col gap-1 max-h-[70vh] overflow-y-auto pr-1">
-          {MONTHS.map((m, idx) => (
-            <button
-              key={m}
-              onClick={() => setSelectedMonth(idx)}
-              className={cn(
-                'px-3 py-2 rounded-md border transition-all duration-200 font-display text-sm text-left',
-                selectedMonth === idx
-                  ? 'bg-[color-mix(in_srgb,var(--accent-gold)_15%,transparent)] border-[color-mix(in_srgb,var(--accent-gold)_40%,transparent)] text-[var(--accent-gold)]'
-                  : 'bg-[var(--bg-card)] border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]',
-              )}
-            >
-              {m}
-            </button>
-          ))}
-        </aside>
+      {/* Festival list — compact grid */}
+      <div className="relative">
+        <header className="flex items-center gap-3 mb-4">
+          <CalendarIcon className="text-[var(--accent-gold)]" size={18} />
+          <h2 className="font-display text-xl text-[var(--text-primary)] tracking-tight">{MONTHS_LONG[selectedMonth]} {year}</h2>
+        </header>
 
-        <div
-          className="flex-1 min-w-0 rounded-lg border p-4 flex flex-col"
-          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-default)', boxShadow: 'var(--shadow-card)' }}
-        >
-          <header className="flex items-center gap-3 mb-4 pb-3 border-b border-[var(--border-default)] shrink-0">
-            <CalendarIcon className="text-[var(--accent-gold)]" size={18} />
-            <h2 className="font-display text-lg text-[var(--text-primary)] tracking-tight">{MONTHS[selectedMonth]} {year}</h2>
-            <span className="text-xs text-[var(--text-tertiary)] ml-auto font-data">{filtered.length} events</span>
-          </header>
-
-          <div className="flex-1 overflow-y-auto pr-1">
-            {isLoading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} variant="card" className="h-24" />)}
-              </div>
-            ) : (
-              <AnimatePresence mode="wait">
-                {filtered.length > 0 ? (
-                  <motion.div
-                    key={`${selectedMonth}-${year}-${activeCategory}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"
-                  >
-                    {filtered.map((fest, idx) => {
-                      const date = new Date(year, selectedMonth, fest.day);
-                      const countdown = formatDaysUntil(date);
-                      return (
-                        <motion.article
-                          key={fest.id}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: idx * 0.02 }}
-                          className="group flex flex-col p-3 rounded-md border bg-[var(--bg-elevated)] border-[var(--border-hairline)] hover:border-[color-mix(in_srgb,var(--accent-gold)_30%,transparent)] hover:shadow-[var(--shadow-md)] transition-all"
-                        >
-                          <div className="flex items-center gap-2 mb-2">
-                            <div
-                              className="w-9 h-9 rounded-md flex items-center justify-center font-display border"
-                              style={{
-                                backgroundColor: 'var(--bg-subtle)',
-                                borderColor: 'var(--border-default)',
-                                color: 'var(--accent-gold)',
-                              }}
-                            >
-                              <span className="text-sm font-bold">{fest.day}</span>
-                            </div>
-                            <CategoryBadge category={fest.category} />
-                            <span className="ml-auto text-[10px] text-[var(--text-tertiary)] tracking-wider uppercase font-data">{countdown}</span>
-                          </div>
-                          <h3 className="text-sm font-display tracking-tight text-[var(--text-primary)] mb-1 leading-tight group-hover:text-[var(--accent-warm)] transition-colors">{fest.name}</h3>
-                          <p className="text-xs text-[var(--text-secondary)] leading-snug flex-1">{fest.description}</p>
-                        </motion.article>
-                      );
-                    })}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="empty"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="flex flex-col items-center justify-center py-16 opacity-60 text-center"
-                  >
-                    <CalendarIcon size={32} className="mb-2 opacity-40 text-[var(--text-tertiary)]" />
-                    <p className="font-display tracking-wider text-sm text-[var(--text-tertiary)]">No festivals this month</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            )}
+        {isLoading ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} variant="card" className="h-20" />)}
           </div>
-        </div>
+        ) : (
+          <AnimatePresence mode="wait">
+            {filtered.length > 0 ? (
+              <motion.div
+                key={`${selectedMonth}-${year}-${activeCategory}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5"
+              >
+                {filtered.map((fest, idx) => {
+                  const date = new Date(year, selectedMonth, fest.day);
+                  const isToday = date.toDateString() === today.toDateString();
+                  return (
+                    <motion.article
+                      key={fest.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(idx * 0.015, 0.25) }}
+                      title={fest.description}
+                      className={cn(
+                        'group flex items-start gap-2.5 p-2.5 rounded-lg border transition-all',
+                        'bg-[var(--surface-1)] border-[var(--border-hairline)]',
+                        'hover:border-[color-mix(in_srgb,var(--accent-gold)_30%,transparent)] hover:bg-[var(--surface-2)]',
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          'flex flex-col items-center justify-center w-11 h-11 shrink-0 rounded-md border',
+                          isToday
+                            ? 'bg-[color-mix(in_srgb,var(--accent-gold)_18%,transparent)] border-[var(--accent-gold)]'
+                            : 'bg-[var(--surface-2)] border-[var(--border-default)]',
+                        )}
+                      >
+                        <span
+                          className="font-display font-bold text-base leading-none"
+                          style={{ color: isToday ? 'var(--accent-gold)' : 'var(--text-primary)' }}
+                        >
+                          {fest.day}
+                        </span>
+                        <span className="text-[8px] tracking-widest uppercase text-[var(--text-tertiary)] mt-0.5 font-data">
+                          {MONTHS_SHORT[selectedMonth]}
+                        </span>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-display tracking-tight text-[var(--text-primary)] leading-snug truncate group-hover:text-[var(--accent-warm)] transition-colors">
+                          {fest.name}
+                        </h3>
+                        <p className="text-[11px] text-[var(--text-secondary)] leading-tight truncate mb-1">
+                          {fest.description}
+                        </p>
+                        <CategoryBadge category={fest.category} />
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex flex-col items-center justify-center py-20 opacity-70 text-center"
+              >
+                <CalendarIcon size={32} className="mb-3 opacity-40 text-[var(--text-tertiary)]" />
+                <p className="font-display tracking-wider text-sm text-[var(--text-tertiary)]">
+                  No festivals this month
+                </p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-1">
+                  Try another category or month
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        )}
       </div>
     </PageShell>
   );

@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { path: '/calendar',    label: 'Calendar',   id: 'calendar' as const },
   { path: '/nakshatra',   label: 'Nakshatra',  id: 'nakshatra' as const },
   { path: '/festivals',   label: 'Festivals',  id: 'festivals' as const },
-  { path: '/sky-tonight', label: 'Sky Tonight',id: 'sky-tonight' as const },
+  { path: '/sky-today',   label: 'Sky Today',  id: 'sky-today' as const },
 ];
 
 export const NavPills = () => {
@@ -19,7 +19,7 @@ export const NavPills = () => {
     <nav
       className="flex items-center p-1 rounded-full border"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg-card) 85%, transparent)',
+        backgroundColor: 'rgba(255, 255, 255, 0.02)',
         borderColor: 'var(--border-default)',
         boxShadow: 'var(--shadow-sm)',
       }}
@@ -32,9 +32,9 @@ export const NavPills = () => {
           onClick={() => setViewMode(item.id)}
           className={({ isActive }) =>
             clsx(
-              'px-3.5 py-1.5 rounded-full font-display text-xs tracking-tight transition-all duration-200 block whitespace-nowrap',
+              'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200 block whitespace-nowrap',
               isActive
-                ? 'bg-[var(--accent-gold)] text-[var(--text-on-accent)] font-medium shadow-sm'
+                ? 'bg-[var(--accent-gold)] text-[var(--text-on-accent)] shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]',
             )
           }

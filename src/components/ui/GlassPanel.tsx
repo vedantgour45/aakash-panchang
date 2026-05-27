@@ -13,14 +13,9 @@ const panelVariants: Variants = {
   exit:    { scale: 0.97, opacity: 0, y: 6, transition: { duration: 0.18 } },
 };
 
-/**
- * The panel adapts to the active theme via CSS tokens:
- * - On the paper theme it renders as a soft cream card with a hairline ink border.
- * - On the cosmos theme (data-theme="cosmos") it becomes the original gold-bordered glass.
- */
 export const GlassPanel = React.forwardRef<HTMLDivElement, GlassPanelProps>(
   ({ className, variant = 'default', children, ...props }, ref) => {
-    const baseClasses = 'rounded-[var(--radius-lg)]';
+    const baseClasses = 'rounded-[var(--radius-xl)]';
 
     const variantClasses: Record<NonNullable<GlassPanelProps['variant']>, string> = {
       default: 'bg-[var(--glass-bg)] border border-[var(--glass-border)] shadow-[var(--glass-shadow)] backdrop-blur-[var(--glass-blur,0px)]',

@@ -62,6 +62,7 @@ export const Earth = () => {
   const [isHovered, setIsHovered] = useState(false);
   
   const triggerFlyTo = useSolarSystemStore(s => s.triggerFlyTo);
+  const selectedPlanet = useSolarSystemStore(s => s.selectedPlanet);
   
   const dayTexture = useTexture('/textures/earth_day.jpg');
   const nightTexture = useTexture('/textures/earth_night.jpg');
@@ -128,26 +129,28 @@ export const Earth = () => {
         />
       </mesh>
       
-      {/* Earth label */}
-      <Html position={[0, -2.2, 0]} center distanceFactor={20}>
-        <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
-          <span className="text-xs uppercase tracking-[0.3em] font-display opacity-80 text-moon-silver"
-            style={{ textShadow: '0 0 8px rgba(100,180,255,0.5)' }}>
-            पृथ्वी
-          </span>
-          <div
-            className="px-4 py-1.5 rounded-full text-[12px] whitespace-nowrap backdrop-blur-lg shadow-xl border transition-all duration-300 font-display tracking-wider"
-            style={{
-              backgroundColor: isHovered ? 'rgba(80,160,255,0.2)' : 'rgba(80,160,255,0.1)',
-              borderColor: isHovered ? 'rgba(80,160,255,0.7)' : 'rgba(80,160,255,0.3)',
-              color: isHovered ? 'white' : '#88bbff',
-              boxShadow: isHovered ? '0 0 20px rgba(80,160,255,0.4)' : '0 0 10px rgba(80,160,255,0.15)',
-            }}
-          >
-            Earth
+      {/* Earth label — hidden when any planet detail card is open */}
+      {selectedPlanet === null && (
+        <Html position={[0, -2.2, 0]} center distanceFactor={20}>
+          <div className="pointer-events-none select-none flex flex-col items-center gap-0.5">
+            <span className="text-xs uppercase tracking-[0.3em] font-display opacity-80 text-moon-silver"
+              style={{ textShadow: '0 0 8px rgba(100,180,255,0.5)' }}>
+              पृथ्वी
+            </span>
+            <div
+              className="px-4 py-1.5 rounded-full text-[12px] whitespace-nowrap backdrop-blur-lg shadow-xl border transition-all duration-300 font-display tracking-wider"
+              style={{
+                backgroundColor: isHovered ? 'rgba(80,160,255,0.2)' : 'rgba(80,160,255,0.1)',
+                borderColor: isHovered ? 'rgba(80,160,255,0.7)' : 'rgba(80,160,255,0.3)',
+                color: isHovered ? 'white' : '#88bbff',
+                boxShadow: isHovered ? '0 0 20px rgba(80,160,255,0.4)' : '0 0 10px rgba(80,160,255,0.15)',
+              }}
+            >
+              Earth
+            </div>
           </div>
-        </div>
-      </Html>
+        </Html>
+      )}
     </group>
   );
 };

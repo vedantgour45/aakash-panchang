@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CosmicCursor } from './components/cursor/CosmicCursor';
 import { HUDRoot } from './components/hud/HUDRoot';
+import { IntroOverlay } from './components/hud/IntroOverlay';
 import { LoadingScreen } from './components/ui/LoadingScreen';
 import { PageLoader } from './components/ui/PageLoader';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
@@ -32,7 +33,9 @@ function AppShell() {
         backgroundColor: isLanding ? '#04030a' : 'var(--bg-body)',
       }}
     >
-      <LoadingScreen />
+      {/* On the landing, the IntroOverlay doubles as the loader; elsewhere keep
+          the spinner loader for lazy route + 3D asset loads. */}
+      {!isLanding && <LoadingScreen />}
       {isLanding && <CosmicCursor />}
       {!isTransitioning && <HUDRoot />}
 
@@ -43,12 +46,15 @@ function AppShell() {
             <Route path="/calendar"    element={<CalendarPage />} />
             <Route path="/nakshatra"   element={<NakshatraPage />} />
             <Route path="/festivals"   element={<FestivalsPage />} />
-            <Route path="/sky-tonight" element={<SkyTonightPage />} />
+            <Route path="/sky-today"   element={<SkyTonightPage />} />
             <Route path="/panchang"    element={<PanchangPage />} />
             <Route path="/visualizer"  element={<VisualizerPage />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
+
+      {/* Landing intro cover — sits above everything, including the nav. */}
+      {isLanding && <IntroOverlay />}
     </div>
   );
 }

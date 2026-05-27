@@ -135,15 +135,15 @@ export const TodayEvents = () => {
   return (
     <>
       <div className="pointer-events-auto">
-        <GlassPanel className="border-gold/20 bg-panel-bg/50 backdrop-blur-xl cursor-pointer hover:bg-white/5 transition-colors" onClick={() => setIsOpen(true)}>
+        <GlassPanel className="cursor-pointer hover:bg-[var(--bg-card-hover)] transition-colors" onClick={() => setIsOpen(true)}>
           <div className="flex items-center gap-3 px-5 py-4">
             <div className="relative">
-              <Calendar className="w-5 h-5 text-gold" />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-gold animate-pulse" />
+              <Calendar className="w-5 h-5 text-[var(--accent-gold)]" />
+              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[var(--accent-gold)] animate-pulse" />
             </div>
             <div className="text-left">
-              <span className="font-display text-sm tracking-widest text-gold uppercase block">Today</span>
-              <span className="text-xs text-secondary">View events</span>
+              <span className="font-display text-sm tracking-widest text-[var(--accent-gold)] uppercase block">Today</span>
+              <span className="text-xs text-[var(--text-secondary)]">View events</span>
             </div>
           </div>
         </GlassPanel>
@@ -157,7 +157,8 @@ export const TodayEvents = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => { setIsOpen(false); setActiveTab('festivals'); }}
-              className="fixed inset-0 z-[55] bg-black/90 backdrop-blur-3xl pointer-events-auto"
+              className="fixed inset-0 bg-black/90 backdrop-blur-3xl pointer-events-auto"
+              style={{ zIndex: 'var(--z-overlay)' }}
             />
 
             <motion.div
@@ -165,28 +166,29 @@ export const TodayEvents = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="fixed left-4 right-4 bottom-4 md:left-8 md:right-8 md:bottom-8 lg:left-12 lg:right-12 lg:bottom-12 top-32 z-[60] pointer-events-auto"
+              className="fixed left-4 right-4 bottom-4 md:left-8 md:right-8 md:bottom-8 lg:left-12 lg:right-12 lg:bottom-12 top-32 pointer-events-auto"
+              style={{ zIndex: 'var(--z-modal)' }}
             >
-              <GlassPanel className="w-full h-full flex flex-col border-gold/30 bg-black/60 shadow-2xl backdrop-blur-3xl overflow-hidden rounded-3xl">
-                <div className="flex items-center justify-between px-8 py-6 border-b border-white/10 shrink-0">
+              <GlassPanel className="w-full h-full flex flex-col shadow-2xl backdrop-blur-3xl overflow-hidden rounded-3xl border-[var(--border-strong)] bg-black/60">
+                <div className="flex items-center justify-between px-8 py-6 border-b border-[var(--border-default)] shrink-0">
                   <div className="flex items-center gap-4">
-                    <Calendar className="w-7 h-7 text-gold" />
+                    <Calendar className="w-7 h-7 text-[var(--accent-gold)]" />
                     <div>
-                      <h2 className="font-display text-3xl text-gold tracking-widest uppercase">Today's Events</h2>
-                      <p className="text-base text-secondary">
+                      <h2 className="font-display text-3xl text-[var(--accent-gold)] tracking-widest uppercase">Today's Events</h2>
+                      <p className="text-base text-[var(--text-secondary)]">
                         {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                       </p>
                     </div>
                   </div>
                   <button
                     onClick={() => { setIsOpen(false); setActiveTab('festivals'); }}
-                    className="p-3 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
+                    className="p-3 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-card-hover)] transition-colors"
                   >
-                    <X size={22} className="text-secondary hover:text-white" />
+                    <X size={22} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]" />
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2 px-8 py-4 border-b border-white/5 shrink-0 overflow-x-auto">
+                <div className="flex items-center gap-2 px-8 py-4 border-b border-[var(--border-hairline)] shrink-0 overflow-x-auto">
                   {TABS.map(tab => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
@@ -194,8 +196,8 @@ export const TodayEvents = () => {
                       <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2.5 px-5 py-2.5 rounded-lg text-sm font-display tracking-wider uppercase transition-all whitespace-nowrap
-                          ${isActive ? 'bg-gold/15 text-gold border border-gold/30' : 'text-secondary hover:text-primary hover:bg-white/5 border border-transparent'}`}
+                        className={`flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-medium transition-all whitespace-nowrap
+                          ${isActive ? 'bg-[var(--accent-gold)] text-[var(--text-on-accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'}`}
                       >
                         <Icon size={16} />
                         {tab.label}
@@ -214,16 +216,16 @@ export const TodayEvents = () => {
                       {events.map((event, i) => {
                         const Icon = event.icon;
                         const colors: Record<EventType, string> = {
-                          festival: 'border-gold/20 bg-gold/5 hover:border-gold/40',
-                          core:     'border-cat-other/20 bg-cat-other/5 hover:border-cat-other/40',
-                          good:     'border-good/20 bg-good/5 hover:border-good/40',
-                          bad:      'border-bad/20 bg-bad/5 hover:border-bad/40',
+                          festival: 'border-[var(--accent-gold)]/20 bg-[var(--accent-gold)]/5 hover:border-[var(--accent-gold)]/40',
+                          core:     'border-[var(--accent-cool)]/20 bg-[var(--accent-cool)]/5 hover:border-[var(--accent-cool)]/40',
+                          good:     'border-[var(--status-good)]/20 bg-[var(--status-good)]/5 hover:border-[var(--status-good)]/40',
+                          bad:      'border-[var(--status-bad)]/20 bg-[var(--status-bad)]/5 hover:border-[var(--status-bad)]/40',
                         };
                         const iconColors: Record<EventType, string> = {
-                          festival: 'text-gold bg-gold/10',
-                          core:     'text-cat-other bg-cat-other/10',
-                          good:     'text-good bg-good/10',
-                          bad:      'text-bad bg-bad/10',
+                          festival: 'text-[var(--accent-gold)] bg-[var(--accent-gold)]/10',
+                          core:     'text-[var(--accent-cool)] bg-[var(--accent-cool)]/10',
+                          good:     'text-[var(--status-good)] bg-[var(--status-good)]/10',
+                          bad:      'text-[var(--status-bad)] bg-[var(--status-bad)]/10',
                         };
                         return (
                           <motion.div
@@ -238,10 +240,10 @@ export const TodayEvents = () => {
                                 <Icon size={20} />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className={cn('text-[10px] uppercase tracking-[0.2em] text-white/50 block font-display mb-1', getTypographyClass(event.label, true))}>{event.label}</span>
-                                <span className={cn('text-base text-white/90 leading-tight block', getTypographyClass(event.title, true))}>{event.title}</span>
+                                <span className={cn('text-[10px] uppercase tracking-[0.2em] text-[var(--text-secondary)] block font-display mb-1', getTypographyClass(event.label, true))}>{event.label}</span>
+                                <span className={cn('text-base text-[var(--text-primary)] leading-tight block', getTypographyClass(event.title, true))}>{event.title}</span>
                                 {event.description && (
-                                  <p className={cn('text-xs text-white/60 leading-relaxed mt-2', getTypographyClass(event.description, false))}>{event.description}</p>
+                                  <p className={cn('text-xs text-[var(--text-secondary)] leading-relaxed mt-2', getTypographyClass(event.description, false))}>{event.description}</p>
                                 )}
                               </div>
                             </div>

@@ -30,11 +30,18 @@ export const Tooltip = ({ content, children, position = 'top', className, width 
       {children}
       {visible && (
         <div
-          style={{ width, maxWidth: 'min(280px, 90vw)' }}
+          style={{
+            width,
+            maxWidth: 'min(280px, 90vw)',
+            zIndex: 'var(--z-popover)',
+            backgroundColor: 'color-mix(in srgb, var(--canvas) 92%, transparent)',
+            borderColor: 'color-mix(in srgb, var(--accent-gold) 22%, transparent)',
+            color: 'var(--text-primary)',
+            backdropFilter: 'blur(14px)',
+            boxShadow: 'var(--shadow-lifted)',
+          }}
           className={cn(
-            'absolute z-50 px-3 py-2 rounded-lg text-xs font-data',
-            'bg-void/95 border border-gold/20 text-primary backdrop-blur-md shadow-2xl',
-            'pointer-events-none',
+            'absolute px-3 py-2 rounded-lg text-xs font-data border pointer-events-none',
             positionClasses[position],
             className,
           )}

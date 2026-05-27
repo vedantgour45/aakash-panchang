@@ -20,20 +20,13 @@
   --color-primary:     var(--text-primary);
   --color-secondary:   var(--text-secondary);
   --color-tertiary:    var(--text-tertiary);
-  --color-ink:         var(--ink-deep);
-  --color-paper:       var(--paper-base);
-  --color-paper-warm:  var(--paper-warm);
-  --color-paper-shade: var(--paper-shade);
-  --color-paper-fold:  var(--paper-fold);
 
   --color-gold:        var(--accent-gold);
-  --color-gold-dim:    var(--gold-leaf);
+  --color-gold-dim:    var(--orange-4);
   --color-gold-bright: var(--accent-gold-bright);
-  --color-saffron:     var(--saffron);
-  --color-saffron-soft:var(--saffron-soft);
-  --color-saffron-dim: var(--saffron-deep);
-  --color-ink-blue:    var(--ink-blue);
-  --color-ink-blue-soft:var(--ink-blue-soft);
+  --color-saffron:     var(--orange-10);
+  --color-saffron-soft:var(--orange-11);
+  --color-saffron-dim: var(--orange-4);
   --color-solar:       var(--color-solar);
   --color-moon-silver: var(--color-moon-silver);
   --color-moon-bright: var(--color-moon-bright);
@@ -80,7 +73,8 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: 0.01em;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--lh-tight);
     color: var(--text-primary);
   }
 
@@ -99,7 +93,26 @@
   }
 }
 
-/* CosmicCursor: scope cursor:none to landing canvas only */
+/* ── Eyebrow typography (DESIGN.md: mandatory above every section) ── */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.23;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+/* ── Display-XL hero — Marcellus titling face (single weight) ── */
+.display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 80px);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  letter-spacing: 0.005em;
+}
+
 [data-cosmic-cursor="on"] *,
 [data-cosmic-cursor="on"] {
   cursor: none !important;
@@ -113,7 +126,6 @@
   }
 }
 
-/* Scrollbar — paper-friendly defaults, gold-leaf on cosmos */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -122,67 +134,19 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(31, 29, 26, 0.18);
+  background: rgba(214, 235, 253, 0.12);
   border-radius: 999px;
   transition: background 0.3s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(31, 29, 26, 0.32);
-}
-[data-theme="cosmos"] ::-webkit-scrollbar-thumb {
-  background: rgba(230, 195, 135, 0.2);
-}
-[data-theme="cosmos"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(230, 195, 135, 0.4);
+  background: rgba(214, 235, 253, 0.25);
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(31, 29, 26, 0.18) transparent;
-}
-[data-theme="cosmos"] * {
-  scrollbar-color: rgba(230, 195, 135, 0.2) transparent;
+  scrollbar-color: rgba(214, 235, 253, 0.12) transparent;
 }
 
-/* Page-level helpers */
 .page-shell {
   padding-top: var(--page-pt);
   padding-bottom: var(--page-pb);
-}
-
-/* Manuscript decorative ornament — used as section dividers */
-.ms-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--accent-gold);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.ms-divider::before,
-.ms-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--border-paper), transparent);
-}
-
-/* Subtle paper-grain noise on the body for a printed-page feel */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background-image:
-    radial-gradient(rgba(31,29,26,0.025) 1px, transparent 1px),
-    radial-gradient(rgba(31,29,26,0.015) 1px, transparent 1px);
-  background-size: 4px 4px, 7px 7px;
-  background-position: 0 0, 2px 2px;
-  opacity: 1;
-  transition: opacity 0.3s ease;
-}
-[data-theme="cosmos"] body::before {
-  opacity: 0;
 }
